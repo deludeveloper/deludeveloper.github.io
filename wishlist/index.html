@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 21%22%3E%3Cpath d=%22M12 20C5.2 14.6 1 11 1 6.6 1 3.4 3.5 1 6.6 1 8.8 1 10.8 2.2 12 4 13.2 2.2 15.2 1 17.4 1 20.5 1 23 3.4 23 6.6 23 11 18.8 14.6 12 20Z%22 fill=%22%23f2c9cf%22/%3E%3C/svg%3E">
+<title>Daisy's Wish List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and elegant, lots of air, like a private boutique rather than a store.
+   IDEA: a boutique wish book; every piece sits on its own tissue-paper tile.
+   PICTURE: the list itself at the top; a claimed piece turns black like a sold card in a window.
+   COLOUR and TYPE: white, near-black ink, blush tissue, one oxblood accent; Cormorant Garamond with Jost.
+   LAYOUT: modest title, price filters, a calm grid that stacks to one column on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#100e0f);--ink:light-dark(#171415,#f3eeeb);--mut:light-dark(#6c6567,#a89fa2);--tile:light-dark(#f7ebe8,#1d1819);--line:light-dark(#ebe1df,#2c2627);--acc:light-dark(#7b1e36,#eaa7b6);--blk:light-dark(#161314,#000);--blk-ink:light-dark(#f3eeeb,#d6cfd1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.price,.stamp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;font-size:15px;cursor:pointer;border-radius:0;white-space:nowrap}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+<style>
+.top{padding-top:clamp(32px,6vw,72px);padding-bottom:8px;display:grid;gap:12px}
+.top h1{font-size:clamp(38px,5.4vw,52px);line-height:1.05;text-wrap:balance}
+.top>p{margin:0;color:var(--mut);max-width:58ch;font-size:17px}
+.heart{width:1.15em;height:1em;vertical-align:-.15em;margin-left:2px;fill:var(--tile);stroke:light-dark(#e2c2bc,#4a3a3d);stroke-width:1.2}
+.notice{background:var(--tile);padding:12px 16px;font-size:15px;margin:6px 0 0;max-width:720px}
+.notice b{font-weight:500;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mut);font-size:14px}
+</style>
+<h1>Daisy's Wish List</h1>
+<p>A curated list of things I'd buy myself if I had less self-control. Please be my bad influence, and make sure to mark purchased when you're done so that I know who to hug <svg class="heart" viewBox="0 0 24 21" role="img" aria-label="heart"><path d="M12 20 C5.2 14.6 1 11 1 6.6 C1 3.4 3.5 1 6.6 1 C8.8 1 10.8 2.2 12 4 C13.2 2.2 15.2 1 17.4 1 C20.5 1 23 3.4 23 6.6 C23 11 18.8 14.6 12 20 Z"/></svg></p>
+<p class="notice" id="notice" hidden></p>
+<div class="bar">
+  <div class="chips" role="group" aria-label="Filter by price">
+    <button class="chip" data-f="all" aria-pressed="true">Everything</button>
+    <button class="chip" data-f="u100" aria-pressed="false">Under $100</button>
+    <button class="chip" data-f="mid" aria-pressed="false">$100 to $500</button>
+    <button class="chip" data-f="spl" aria-pressed="false">Splurges</button>
+  </div>
+  <span class="count" id="count" aria-live="polite"></span>
+</div>
+</header>
+
+<main class="wrap">
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:clamp(16px,2.4vw,28px);padding:24px 0 48px;list-style:none;margin:0}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);transition:background .4s,color .4s,border-color .4s;height:100%}
+.tile{position:relative;aspect-ratio:4/3;background:var(--tile);display:grid;place-items:center;color:var(--ink);transition:background .4s}
+.tile svg{position:absolute;left:16%;top:15%;width:68%;height:70%;overflow:visible}
+.tile svg *{vector-effect:non-scaling-stroke}
+.body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:3px;flex:1}
+.brand{font-size:13px;color:var(--mut);margin:0}
+.card h3{font-size:26px;line-height:1.1;text-wrap:balance}
+.det{font-size:15px;color:var(--mut);margin:4px 0 0}
+.row{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.price{font-size:25px;margin-right:auto;white-space:nowrap}
+.is-claimed{background:var(--blk);color:var(--blk-ink);border-color:var(--blk)}
+.is-claimed .tile{background:rgba(255,255,255,.06);color:var(--blk-ink)}
+.is-claimed .tile svg{opacity:.55}
+.is-claimed .brand,.is-claimed .det{color:var(--blk-ink);opacity:.68}
+.stamp{font-size:22px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.new{font:500 12px/1 Jost,sans-serif;background:var(--acc);color:light-dark(#fff,#100e0f);padding:5px 8px}
+.quote{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;margin:4px 0 0;overflow-wrap:anywhere}
+.btn.light{background:var(--blk-ink);color:var(--blk);border-color:var(--blk-ink)}
+.mini{background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;color:inherit}
+.empty{grid-column:1/-1;color:var(--mut);padding:24px 0}
+@media(max-width:600px){.tile{aspect-ratio:16/10}}
+</style>
+<ul class="grid" id="grid" aria-label="Wish list"></ul>
+</main>
+
+<section class="wrap recv" id="recv" hidden>
+<style>
+.recv{padding-bottom:40px}
+.recv details{border-top:1px solid var(--line);padding-top:16px}
+.recv summary{cursor:pointer;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;min-height:44px;display:flex;align-items:center;gap:10px}
+.recv summary small{font:14px Jost,sans-serif;color:var(--mut)}
+.recv ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px}
+.recv li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.recv li span{color:var(--mut);font-size:15px;margin-right:auto}
+</style>
+<details>
+  <summary>Received <small>Only you can see this</small></summary>
+  <ul id="rlist"></ul>
+</details>
+</section>
+
+<footer class="wrap foot">
+<style>.foot{color:var(--mut);font-size:14px;padding-bottom:40px}.foot p{margin:0;border-top:1px solid var(--line);padding-top:16px}</style>
+<p>Prices and stock can change on each store's site. Sizes and colors are listed on every piece.</p>
+</footer>
+
+<div class="scrim" id="dlg" hidden>
+<style>
+.scrim{position:fixed;inset:0;background:rgba(12,9,10,.58);display:grid;place-items:center;padding:16px;z-index:10}
+.scrim[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);width:min(440px,100%);padding:26px 24px;display:grid;gap:14px;max-height:100%;overflow:auto}
+.sheet h2{font-size:30px;line-height:1.1}
+.remind{background:var(--tile);padding:10px 14px;font-size:15px;margin:0}
+.sheet label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.sheet input[type=text],.sheet textarea{font:16px Jost,sans-serif;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0;min-height:44px;resize:vertical}
+.sheet .chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.hint{font-size:13px;color:var(--mut);margin:-8px 0 0}
+.err{color:var(--acc);margin:0;font-size:14px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
+</style>
+<form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="dtitle" novalidate>
+  <h2 id="dtitle">Mark as purchased</h2>
+  <p class="remind" id="dremind"></p>
+  <label>Your name<input type="text" id="nm" autocomplete="name" maxlength="60"></label>
+  <label class="chk"><input type="checkbox" id="anon"> Stay anonymous</label>
+  <p class="hint">Daisy will see "Anonymous" instead of your name.</p>
+  <label>A note for Daisy (optional)<textarea id="nt" rows="3" maxlength="280"></textarea></label>
+  <p class="err" id="ferr" hidden></p>
+  <div class="acts">
+    <button type="button" class="btn ghost" id="cancel">Cancel</button>
+    <button type="submit" class="btn" id="ok">Mark as purchased</button>
+  </div>
+</form>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const API="https://script.google.com/macros/s/AKfycby7C1Iq57Ko22AunA8N2nEnSkz4c0599_of5ID-7FLU-YovJ0L9D9opi9gf4PrkZQ8K/exec";
+const ITEMS=[
+  {id:"bike",brand:"Liv",shop:"Liv",name:"Langma Advanced 0 road bike",detail:"Size XS · Camel Silk/Chrome",price:4500,g:"bike",url:"https://www.liv-cycling.com/us/langma-advanced-0-2026"},
+  {id:"cloudboom",brand:"On",shop:"On",name:"Cloudboom Volt running shoes",detail:"Women's 8.5 · Celeste | Isle (blue)",price:200,g:"shoe",url:"https://www.on.com/en-us/products/cloudboom-volt-w-3wf3074/womens/celeste-isle-shoes-3WF30745531"},
+  {id:"ring",brand:"Dani Barbe",shop:"Etsy",name:"Green ombre stacking ring",detail:"Size 6 · gold band (can't be resized)",price:136,g:"ring",url:"https://www.etsy.com/listing/745126367/ombre-ring-green-stacking-ring-unique?variation0=1209361248"},
+  {id:"oura",brand:"Oura",shop:"Oura",name:"Oura Ring 5",detail:"Brushed Silver · size with Oura's sizing kit first",price:499,g:"smart",url:"https://ouraring.com/store/rings/oura-ring-5/brushed-silver"},
+  {id:"daphne",brand:"Intimisa",shop:"Intimisa",name:"Daphne's Hollow Out Set",detail:"Size S · blue",price:58.99,g:"set",url:"https://intimisa.com/collections/best-sellers/products/daphnes-hollow-out-set?variant=44136556069101"},
+  {id:"ellen",brand:"Intimisa",shop:"Intimisa",name:"Ellen's Lace Bodysuit",detail:"Size S · black",price:60.99,g:"body",url:"https://intimisa.com/collections/best-sellers/products/ellens-lace-bodysuit-1"},
+  {id:"nikebra",brand:"Nike",shop:"Nike",name:"Pro Sculpt sports bra",detail:"Size S · Black/Light Thistle/Sapphire (purple and lilac with a black band)",price:75,g:"bra",url:"https://www.nike.com/t/pro-sculpt-womens-medium-support-padded-short-sleeve-sports-bra-1Z3VBr0Y/IQ0366-010"},
+  {id:"airvibe",brand:"Bellesa",shop:"Bellesa",name:"AirVibe",detail:"One size",price:89,g:"pouch",url:"https://www.bboutique.co/sex-toys/womens-vibrators/clit-suction-vibrators/airvibe-4839003029613"}
+];
+const G={
+  bike:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"8.5 22.7 103 60.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"30\" cy=\"62\" r=\"19\"/><circle cx=\"30\" cy=\"62\" r=\"16.5\"/><circle cx=\"90\" cy=\"62\" r=\"19\"/><circle cx=\"90\" cy=\"62\" r=\"16.5\"/><circle cx=\"30\" cy=\"62\" r=\"1.5\"/><circle cx=\"90\" cy=\"62\" r=\"1.5\"/><path d=\"M55 64 L49 34 L80 30 L82 38 L55 64 L30 62 L49 34 M82 38 L88 55 Q90 60 90 62 M49 34 L48 27 M40 26.5 Q47 24.5 56 25.5 M80 30 L87 28.5 Q93 28 93 34 Q93 39.5 88.5 40 M87 28.5 L85 28.5\"/><circle cx=\"55\" cy=\"64\" r=\"5\"/><path d=\"M55 64 L59 70\"/></svg>",
+  shoe:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"11.3 17.7 97.5 58.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 50 C13 54 13 60 16 64 C20 71 30 74 42 74 L80 74 C93 74 101 69 106 61 C107 59 105 57 101 57\"/><path d=\"M16 50 C40 53 72 57 101 57\"/><path d=\"M28 63 L37 64 M45 65.5 L54 66.3 M62 67 L71 67 M79 66.6 L87 65.6\" stroke-width=\"2.97\"/><path d=\"M16 50 C14 42 19 35 26 33 C32 35 39 36 45 32 L58 26 C62 24 66 25 68 28 C79 34 92 44 101 53 C102 55 102 56 101 57\"/><path d=\"M46 33 L52 39 M52 30 L58 36 M58 27.5 L64 33.5 M64 27 L69 33 M58 27.5 C55 21 61 18 63 22 M64 27 C66 20 72 21 70 26\"/></svg>",
+  ring:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"30.4 25.5 59 38.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"60\" cy=\"44\" rx=\"26\" ry=\"16\"/><ellipse cx=\"60\" cy=\"43.4\" rx=\"23.6\" ry=\"14\"/><polygon points=\"39.8,47.3 37.9,51.0 34.7,51.1 32.9,48.5 34.0,44.6 37.5,44.1\" fill=\"currentColor\" fill-opacity=\"0.08\"/><polygon points=\"44.9,52.0 43.1,55.1 38.5,56.1 37.3,52.0 39.9,48.6 43.1,49.1\" fill=\"currentColor\" fill-opacity=\"0.19\"/><polygon points=\"50.8,54.8 49.8,59.2 46.1,59.5 43.9,55.2 45.9,52.3 48.5,51.8\" fill=\"currentColor\" fill-opacity=\"0.3\"/><polygon points=\"59.3,57.6 57.8,60.8 54.0,60.7 51.8,56.6 53.4,53.9 57.7,53.3\" fill=\"currentColor\" fill-opacity=\"0.41\"/><polygon points=\"67.8,57.7 65.3,60.9 62.5,61.2 60.7,58.0 61.7,54.1 66.6,53.9\" fill=\"currentColor\" fill-opacity=\"0.52\"/><polygon points=\"76.0,56.2 74.1,59.4 70.5,59.0 68.4,54.7 70.5,51.7 73.7,51.3\" fill=\"currentColor\" fill-opacity=\"0.63\"/><polygon points=\"83.3,52.5 80.4,55.8 77.4,56.0 75.6,53.1 77.1,49.2 80.4,47.9\" fill=\"currentColor\" fill-opacity=\"0.74\"/><polygon points=\"86.9,46.9 85.7,51.5 82.3,51.5 79.4,47.5 82.0,43.3 85.0,43.9\" fill=\"currentColor\" fill-opacity=\"0.85\"/></svg>",
+  smart:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"27.5 33.5 65 41\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M30 50 L30 58 C30 66 43.5 72 60 72 C76.5 72 90 66 90 58 L90 50\"/><ellipse cx=\"60\" cy=\"50\" rx=\"30\" ry=\"14\"/><ellipse cx=\"60\" cy=\"50.5\" rx=\"25\" ry=\"10.5\"/><path d=\"M53 41 q2.5 -2.2 5 0 M62 41 q2.5 -2.2 5 0\" stroke-width=\"1.35\"/><path d=\"M38 64 L46 66.5 M50 67.6 L60 68.4 M64 68.3 L74 67 M78 65.6 L84 63\" stroke-width=\"1.08\" opacity=\".55\"/></svg>",
+  set:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"28.5 3.5 63 86.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M48 6 Q60 10.5 72 6 M48 9 Q60 13.5 72 9\"/><rect x=\"57.5\" y=\"7.6\" width=\"5\" height=\"4\" rx=\".8\"/><path d=\"M45 16 L46 29 M75 16 L74 29\"/><path d=\"M42 32 Q50 23 59 31 M42 32 Q44 40 59 38 M78 32 Q70 23 61 31 M78 32 Q76 40 61 38 M59 31 L61 31 M41 39 L79 39\"/><g stroke-width=\"1.35\"><circle cx=\"51\" cy=\"27.6\" r=\"1.7\"/><circle cx=\"53.3\" cy=\"29.3\" r=\"1.7\"/><circle cx=\"52.4\" cy=\"32\" r=\"1.7\"/><circle cx=\"49.6\" cy=\"32\" r=\"1.7\"/><circle cx=\"48.7\" cy=\"29.3\" r=\"1.7\"/><circle cx=\"51\" cy=\"30\" r=\".9\" fill=\"currentColor\"/><circle cx=\"69\" cy=\"27.6\" r=\"1.7\"/><circle cx=\"71.3\" cy=\"29.3\" r=\"1.7\"/><circle cx=\"70.4\" cy=\"32\" r=\"1.7\"/><circle cx=\"67.6\" cy=\"32\" r=\"1.7\"/><circle cx=\"66.7\" cy=\"29.3\" r=\"1.7\"/><circle cx=\"69\" cy=\"30\" r=\".9\" fill=\"currentColor\"/><circle cx=\"60\" cy=\"55.6\" r=\"1.7\"/><circle cx=\"62.3\" cy=\"57.3\" r=\"1.7\"/><circle cx=\"61.4\" cy=\"60\" r=\"1.7\"/><circle cx=\"58.6\" cy=\"60\" r=\"1.7\"/><circle cx=\"57.7\" cy=\"57.3\" r=\"1.7\"/><circle cx=\"60\" cy=\"58\" r=\".9\" fill=\"currentColor\"/></g><path d=\"M40 53 Q60 56 80 53\"/><path d=\"M47 55 Q56 62 60 73 Q64 62 73 55\"/><path d=\"M44 54 L42 79 M76 54 L78 79\"/><path d=\"M31 80 Q41 85 51 80 M31 85 Q41 90 51 85 M69 80 Q79 85 89 80 M69 85 Q79 90 89 85\"/><rect x=\"40.5\" y=\"77.5\" width=\"3.5\" height=\"3.5\" rx=\".6\"/><rect x=\"76\" y=\"77.5\" width=\"3.5\" height=\"3.5\" rx=\".6\"/></svg>",
+  body:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"39.8 1.5 40.4 87.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M48 4 L52 22 M72 4 L68 22\"/><path d=\"M44 27 Q50 19 57 28 L60 56 L63 28 Q70 19 76 27\"/><path d=\"M44 27 Q46 36 56 35 M76 27 Q74 36 64 35\"/><path d=\"M44 27 C42 40 43 50 46 57 C49 65 53 72 55 78 L65 78 C67 72 71 65 74 57 C77 50 78 40 76 27\"/><path d=\"M57.6 32 L62.4 36 M62.2 32 L57.8 36 M58.2 40 L61.8 44 M61.7 40 L58.3 44 M58.8 48 L61.2 52 M61.2 48 L58.8 52 M60 56 L60 70 M60 70 L57 74 M60 70 L63 74\" stroke-width=\"1.35\"/><path d=\"M45 27.5 q1.2 -2.4 2.4 -.6 q1.2 -2.6 2.4 -1 q1.2 -2.4 2.6 -.6 M75 27.5 q-1.2 -2.4 -2.4 -.6 q-1.2 -2.6 -2.4 -1 q-1.2 -2.4 -2.6 -.6 M46.5 60 q2 1.2 2.6 3.4 q2 1.2 2.4 3.6 q1.8 1.4 2 3.8 M73.5 60 q-2 1.2 -2.6 3.4 q-2 1.2 -2.4 3.6 q-1.8 1.4 -2 3.8\" stroke-width=\"1.22\"/><path d=\"M46 57 L44 84 M74 57 L76 84\"/><rect x=\"42.3\" y=\"83\" width=\"3.5\" height=\"3.5\" rx=\".6\"/><rect x=\"74.2\" y=\"83\" width=\"3.5\" height=\"3.5\" rx=\".6\"/></svg>",
+  bra:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"26.5 7.5 67 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M49 10 Q60 15 71 10 M49 10 L37 15 Q30 19 29 29 L39 32 L41 27 L42 53 L78 53 L79 27 L81 32 L91 29 Q90 19 83 15 L71 10\"/><path d=\"M42 44 L78 44\"/><path d=\"M58 15 C50 21 49 31 55 35 C60 38 66 34 66 27 C66 21 62 17 58 15 Z\"/><path d=\"M69 13.5 C74 24 72 36 60 44 M79 30 L68 44\" stroke-width=\"1.35\"/></svg>",
+  pouch:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"24.5 12.5 67.2 69\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M47 15 C36 15 27 28 27 45 C27 65 41 79 59 79 C78 79 91 65 89 46 C88 35 82 27 74 23\"/><path d=\"M61 30 C61 41 65 51 61 59 C57 64 52 60 51 51 C50 41 52 31 55 23 C56 18 52 15 47 15\"/><circle cx=\"67\" cy=\"24\" r=\"7.5\"/><circle cx=\"67\" cy=\"24\" r=\"3.4\"/><path d=\"M76 31 C85 40 86 59 75 70 M80 28 C91 40 92 62 79 73\" /><path d=\"M76 31 L80 28 M75 70 L79 73\" stroke-width=\"1.35\"/></svg>"
+};
+const FILT={all:()=>true,u100:p=>p<100,mid:p=>p>=100&&p<=500,spl:p=>p>500};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+(n%1?n.toFixed(2):n.toLocaleString("en-US"));
+const day=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+const qs=new URLSearchParams(location.search);
+if(qs.get("owner")){store("wl-owner",qs.get("owner"));history.replaceState(null,"",location.pathname)}
+const ownerKey=store("wl-owner")||"";
+let token=store("wl-token");
+if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");store("wl-token",token)}
+
+let isOwner=false,writable=!!API,busy=false,loaded=false;
+let claimMap={},received={},filter="all",openId=null,lastFocus=null;
+const prevSeen=+(store("wl-seen")||0);
+
+const claims=()=>claimMap;
+const who=c=>c.anon||!c.name?"Anonymous":c.name;
+
+function card(it,c){
+  const brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
+  let row,extra="";
+  if(!c){
+    row=`<span class="price">${money(it.price)}</span><a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">Shop</a>`+
+      (writable&&loaded?`<button class="btn" data-claim="${it.id}">I bought this</button>`:"");
+  }else if(isOwner){
+    const isNew=c.at>prevSeen&&prevSeen>0;
+    extra=`<p class="stamp">Claimed by ${esc(who(c))}${isNew?'<span class="new">New</span>':""}</p>`+
+      (c.note?`<p class="quote">“${esc(c.note)}”</p>`:"");
+    row=`<button class="btn light" data-recv="${it.id}">I got it</button><button class="mini" data-clear="${it.id}">Clear claim</button>`;
+  }else{
+    extra=`<p class="stamp">You're getting this one</p><p class="det">Only you can see this. It's hidden from everyone else.</p>`;
+    row=c.mine?`<button class="mini" data-unclaim="${it.id}">Undo</button>`:"";
+  }
+  return `<li><article class="card${c?" is-claimed":""}" aria-label="${esc(it.name)}${c?", claimed":""}">
+    <div class="tile">${G[it.g]||G.pouch}</div>
+    <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${extra}
+    <div class="row">${row}</div></div></article></li>`;
+}
+
+function render(){
+  const cm=claims();
+  const open=ITEMS.filter(it=>!received[it.id]&&(isOwner||!cm[it.id]||cm[it.id].mine));
+  const shown=open.filter(it=>FILT[filter](it.price));
+  $("grid").innerHTML=shown.length?shown.map(it=>card(it,cm[it.id])).join(""):'<li class="empty">Nothing in this range right now.</li>';
+  const nClaimed=open.filter(it=>cm[it.id]).length;
+  $("count").textContent=`${open.length} piece${open.length===1?"":"s"}`+(isOwner?` · ${nClaimed} claimed`:"");
+  $("recv").hidden=true;
+  if(isOwner){
+    const got=ITEMS.filter(it=>received[it.id]);
+    $("recv").hidden=!got.length;
+    $("rlist").innerHTML=got.map(it=>{const r=received[it.id];return `<li><b>${esc(it.name)}</b><span>from ${esc(String(r.from||"Anonymous").slice(0,60))} · ${day(Number(r.at)||Date.now())}</span><button class="mini" data-unrecv="${it.id}">Undo</button></li>`}).join("");
+    const fresh=Object.entries(cm).filter(([k,c])=>prevSeen>0&&c.at>prevSeen&&!received[k]).length;
+    if(fresh)note(`<b>${fresh} new</b> gift${fresh===1?"":"s"} claimed since your last visit.`);
+  }
+}
+
+function note(html){const n=$("notice");n.innerHTML=html;n.hidden=false}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)}
+
+function clean(raw){
+  const out={};const ids=new Set(ITEMS.map(i=>i.id));
+  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,from:String(c.from||"").slice(0,60)}}
+  return out;
+}
+async function load(){
+  if(!API)return;
+  try{
+    const u=API+"?t="+encodeURIComponent(token)+(ownerKey?"&owner="+encodeURIComponent(ownerKey):"");
+    const r=await fetch(u,{cache:"no-store"});const d=await r.json();
+    if(!d||!d.ok)throw new Error("bad");
+    claimMap=clean(d.claims);received=clean(d.received);isOwner=!!d.owner;
+    if(!loaded){loaded=true;if(isOwner)store("wl-seen",String(Date.now()))}
+    $("notice").hidden=true;render();
+  }catch(e){note("The list's saved claims can't be reached right now, so they may be out of date.")}
+}
+async function send(body){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,t:token,owner:ownerKey})});
+  const d=await r.json();if(!d||!d.ok)throw new Error(d&&d.error||"failed");return d;
+}
+async function act(body,ok){
+  if(busy)return;busy=true;
+  try{await send(body);if(ok)toast(ok)}
+  catch(e){toast(String(e.message)==="taken"?"Someone just claimed this one.":"That didn't save. Please try again.")}
+  finally{busy=false;load()}
+}
+
+function openForm(id){
+  const it=ITEMS.find(x=>x.id===id);if(!it)return;
+  openId=id;lastFocus=document.activeElement;
+  $("dtitle").textContent=it.name;
+  $("dremind").textContent="Daisy's pick: "+it.detail;
+  $("nm").value=store("wl-name")||"";$("anon").checked=false;$("nm").disabled=false;$("nt").value="";$("ferr").hidden=true;
+  $("dlg").hidden=false;$("nm").focus();
+}
+function closeForm(){$("dlg").hidden=true;openId=null;if(lastFocus)lastFocus.focus()}
+
+document.querySelector(".chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
+  render();
+});
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!API)return;
+  const d=b.dataset;
+  if(d.claim)openForm(d.claim);
+  else if(d.unclaim)act({action:"unclaim",item:d.unclaim},"Undone. It's back on the list.");
+  else if(d.recv)act({action:"recv",item:d.recv},"Marked as received.");
+  else if(d.unrecv)act({action:"unrecv",item:d.unrecv},"Back on your list.");
+  else if(d.clear)act({action:"clear",item:d.clear},"Claim cleared.");
+});
+$("anon").addEventListener("change",e=>{$("nm").disabled=e.target.checked});
+$("cancel").addEventListener("click",closeForm);
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeForm()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)closeForm()});
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=openId,anon=$("anon").checked,name=$("nm").value.trim(),nt=$("nt").value.trim();
+  if(!anon&&!name){$("ferr").textContent="Add your name, or choose Stay anonymous.";$("ferr").hidden=false;return}
+  if(claims()[id]){$("ferr").textContent="Someone just claimed this one.";$("ferr").hidden=false;return}
+  if(name)store("wl-name",name);
+  closeForm();
+  claimMap[id]={name:anon?"":name,anon,note:nt,at:Date.now(),mine:true};render();
+  act({action:"claim",item:id,name:anon?"":name,anon,note:nt},"Marked as purchased. Thank you!");
+});
+
+render();
+if(!API)note("Marking gifts as purchased is almost ready. You can already shop every piece.");
+else{load();setInterval(()=>{if(!document.hidden)load()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
+}
+</script>
+</body>
+</html>
