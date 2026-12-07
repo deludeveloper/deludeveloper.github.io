@@ -62,7 +62,10 @@ a{color:inherit}button{font:inherit;color:inherit}
 <main class="wrap">
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:clamp(16px,2.4vw,28px);padding:24px 0 48px;list-style:none;margin:0}
-.card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);transition:background .4s,color .4s,border-color .4s;height:100%}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);transition:background .4s,color .4s,border-color .4s;height:100%;cursor:pointer}
+.cover::after{content:"";position:absolute;inset:0;z-index:1}
+.card .row a,.card .row button{position:relative;z-index:2}
+.card:hover .tile{filter:brightness(.97)}
 .tile{position:relative;aspect-ratio:4/3;background:var(--tile);display:grid;place-items:center;color:var(--ink);transition:background .4s}
 .tile svg{position:absolute;left:16%;top:15%;width:68%;height:70%;overflow:visible}
 .tile svg *{vector-effect:non-scaling-stroke}
@@ -215,7 +218,7 @@ function card(it,c){
     row=c.mine?`<button class="mini" data-unclaim="${it.id}">Undo</button>`:"";
   }
   return `<li><article class="card${c?" is-claimed":""}" aria-label="${esc(it.name)}${c?", claimed":""}">
-    <div class="tile">${G[it.g]||G.pouch}</div>
+    <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a><div class="tile">${G[it.g]||G.pouch}</div>
     <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${extra}
     <div class="row">${row}</div></div></article></li>`;
 }
