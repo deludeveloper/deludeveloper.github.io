@@ -52,7 +52,7 @@ a{color:inherit}button{font:inherit;color:inherit}
   <div class="chips" role="group" aria-label="Filter by price">
     <button class="chip" data-f="all" aria-pressed="true">Everything</button>
     <button class="chip" data-f="u100" aria-pressed="false">Under $100</button>
-    <button class="chip" data-f="mid" aria-pressed="false">$100 to $500</button>
+    <button class="chip" data-f="mid" aria-pressed="false">$100–$500</button>
     <button class="chip" data-f="spl" aria-pressed="false">Splurges</button>
   </div>
   <span class="count" id="count" aria-live="polite"></span>
@@ -82,7 +82,23 @@ a{color:inherit}button{font:inherit;color:inherit}
 .btn.light{background:var(--blk-ink);color:var(--blk);border-color:var(--blk-ink)}
 .mini{background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;color:inherit}
 .empty{grid-column:1/-1;color:var(--mut);padding:24px 0}
-@media(max-width:600px){.tile{aspect-ratio:16/10}}
+@media(max-width:600px){
+.top{gap:8px;padding-top:24px}.top h1{font-size:34px}.top>p{font-size:15px}
+.bar{margin-top:12px;padding-top:12px;gap:8px}
+.chips{flex-wrap:nowrap;overflow-x:auto;gap:4px;width:100%;scrollbar-width:none;margin:0 -2px;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 8px;font-size:12px}
+.count{font-size:13px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 0 32px}
+.tile{aspect-ratio:5/4}
+.body{padding:10px 10px 12px;gap:2px}
+.brand{font-size:11px}.card h3{font-size:18px;line-height:1.15}.det{font-size:12px;line-height:1.4}
+.row{flex-direction:column;align-items:stretch;gap:6px;padding-top:10px}
+.price{font-size:19px;margin:0}
+.row .btn{min-height:38px;padding:0 8px;font-size:13px;width:100%}
+.row .mini{min-height:32px;font-size:13px;align-self:flex-start}
+.stamp{font-size:17px;margin-top:8px;gap:6px}.quote{font-size:15px}
+}
 </style>
 <ul class="grid" id="grid" aria-label="Wish list"></ul>
 </main>
