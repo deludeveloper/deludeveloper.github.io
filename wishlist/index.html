@@ -226,7 +226,7 @@ function render(){
   const shown=open.filter(it=>FILT[filter](it.price));
   $("grid").innerHTML=shown.length?shown.map(it=>card(it,cm[it.id])).join(""):'<li class="empty">Nothing in this range right now.</li>';
   const nClaimed=open.filter(it=>cm[it.id]).length;
-  $("count").textContent=`${open.length} piece${open.length===1?"":"s"}`+(isOwner?` · ${nClaimed} claimed`:"");
+  $("count").textContent=isOwner?`${open.length} piece${open.length===1?"":"s"} · ${nClaimed} claimed`:"";
   $("recv").hidden=true;
   if(isOwner){
     const got=ITEMS.filter(it=>received[it.id]);
