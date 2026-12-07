@@ -44,6 +44,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{color:var(--mut);font-size:14px}
+.selrow{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.selrow[hidden]{display:none}
 </style>
 <h1>Daisy's Wish List</h1>
 <p>A curated list of things I'd buy myself if I had less self-control. Please be my bad influence, and make sure to mark purchased when you're done so that I know who to hug <svg class="heart" viewBox="0 0 24 21" role="img" aria-label="heart"><path d="M12 20 C5.2 14.6 1 11 1 6.6 C1 3.4 3.5 1 6.6 1 C8.8 1 10.8 2.2 12 4 C13.2 2.2 15.2 1 17.4 1 C20.5 1 23 3.4 23 6.6 C23 11 18.8 14.6 12 20 Z"/></svg></p>
@@ -57,6 +59,7 @@ a{color:inherit}button{font:inherit;color:inherit}
   </div>
   <span class="count" id="count" aria-live="polite"></span>
 </div>
+<div class="selrow" id="selrow" hidden><button class="mini" id="selall" type="button">Select all</button></div>
 </header>
 
 <main class="wrap">
@@ -85,6 +88,13 @@ a{color:inherit}button{font:inherit;color:inherit}
 .btn.light{background:var(--blk-ink);color:var(--blk);border-color:var(--blk-ink)}
 .mini{background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;color:inherit}
 .empty{grid-column:1/-1;color:var(--mut);padding:24px 0}
+.btn.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#100e0f)}
+.card.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.cart[hidden]{display:none}
+.cart .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+body.has-cart{padding-bottom:88px}
+body.has-cart .toast{bottom:96px}
 @media(max-width:600px){
 .top{gap:8px;padding-top:24px}.top h1{font-size:34px}.top>p{font-size:15px}
 .bar{margin-top:12px;padding-top:12px;gap:8px}
@@ -141,26 +151,38 @@ a{color:inherit}button{font:inherit;color:inherit}
 .hint{font-size:13px;color:var(--mut);margin:-8px 0 0}
 .err{color:var(--acc);margin:0;font-size:14px}
 .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.lines{list-style:none;margin:0;padding:0;font-size:15px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.lines li span:last-child{white-space:nowrap}
+.lines .sub{color:var(--mut);font-size:14px}
+.lines .tot{border:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-variant-numeric:lining-nums}
+.paybtn{width:100%;min-height:48px;background:#0070e0;border-color:#0070e0;color:#fff;font-size:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
 </style>
 <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="dtitle" novalidate>
-  <h2 id="dtitle">Mark as purchased</h2>
-  <p class="remind" id="dremind"></p>
+  <h2 id="dtitle">Your gifts</h2>
+  <ul class="lines" id="lines"></ul>
+  <p class="hint">Includes estimated NYC sales tax and shipping, so Daisy can order everything to her door.</p>
   <label>Your name<input type="text" id="nm" autocomplete="name" maxlength="60"></label>
   <label class="chk"><input type="checkbox" id="anon"> Stay anonymous</label>
   <p class="hint">Daisy will see "Anonymous" instead of your name.</p>
   <label>A note for Daisy (optional)<textarea id="nt" rows="3" maxlength="280"></textarea></label>
+  <a class="btn paybtn" id="paylink" href="#" target="_blank" rel="noopener">Pay with PayPal</a>
+  <p class="hint" id="payhint">After you pay, come back here and tap I've paid.</p>
   <p class="err" id="ferr" hidden></p>
   <div class="acts">
     <button type="button" class="btn ghost" id="cancel">Cancel</button>
-    <button type="submit" class="btn" id="ok">Mark as purchased</button>
+    <button type="submit" class="btn" id="ok">I've paid</button>
   </div>
 </form>
 </div>
+<div class="cart" id="cart" hidden><span id="cartsum" aria-live="polite"></span><button class="btn" id="cartgo" type="button">Gift with PayPal</button></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 {
+const PAYPAL=""; // PayPal.me username
+const TAX=0.08875, SHIP=10; // NYC sales tax rate, estimated shipping per gift
 const API="https://script.google.com/macros/s/AKfycby7C1Iq57Ko22AunA8N2nEnSkz4c0599_of5ID-7FLU-YovJ0L9D9opi9gf4PrkZQ8K/exec";
 const ITEMS=[
   {id:"bike",brand:"Liv",shop:"Liv",name:"Langma Advanced 0 road bike",detail:"Size XS · Camel Silk/Chrome",price:4500,g:"bike",url:"https://www.liv-cycling.com/us/langma-advanced-0-2026"},
@@ -185,7 +207,7 @@ const G={
 const FILT={all:()=>true,u100:p=>p<100,mid:p=>p>=100&&p<=500,spl:p=>p>500};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>"$"+(n%1?n.toFixed(2):n.toLocaleString("en-US"));
+const money=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const day=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
@@ -196,7 +218,8 @@ let token=store("wl-token");
 if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");store("wl-token",token)}
 
 let isOwner=false,writable=!!API,busy=false,loaded=false;
-let claimMap={},received={},filter="all",openId=null,lastFocus=null;
+let claimMap={},received={},filter="all",lastFocus=null,payClicked=false;
+const picked=new Set();
 const prevSeen=+(store("wl-seen")||0);
 
 const claims=()=>claimMap;
@@ -206,18 +229,19 @@ function card(it,c){
   const brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
   let row,extra="";
   if(!c){
-    row=`<span class="price">${money(it.price)}</span><a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">Shop</a>`+
-      (writable&&loaded?`<button class="btn" data-claim="${it.id}">I bought this</button>`:"");
+    const on=picked.has(it.id);
+    row=`<span class="price">${money(it.price)}</span><a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">View</a>`+
+      (writable&&loaded?`<button class="btn${on?" on":""}" data-pick="${it.id}" aria-pressed="${on}">${on?"Selected":"Select"}</button>`:"");
   }else if(isOwner){
     const isNew=c.at>prevSeen&&prevSeen>0;
     extra=`<p class="stamp">Claimed by ${esc(who(c))}${isNew?'<span class="new">New</span>':""}</p>`+
-      (c.note?`<p class="quote">“${esc(c.note)}”</p>`:"");
+      (c.note?`<p class="quote">“${esc(c.note)}”</p>`:"")+(c.paid?`<p class="det">PayPal total ${money(c.paid)}</p>`:"");
     row=`<button class="btn light" data-recv="${it.id}">I got it</button><button class="mini" data-clear="${it.id}">Clear claim</button>`;
   }else{
     extra=`<p class="stamp">You're getting this one</p><p class="det">Only you can see this. It's hidden from everyone else.</p>`;
     row=c.mine?`<button class="mini" data-unclaim="${it.id}">Undo</button>`:"";
   }
-  return `<li><article class="card${c?" is-claimed":""}" aria-label="${esc(it.name)}${c?", claimed":""}">
+  return `<li><article class="card${c?" is-claimed":""}${!c&&picked.has(it.id)?" sel":""}" aria-label="${esc(it.name)}${c?", claimed":""}">
     <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a><div class="tile">${G[it.g]||G.pouch}</div>
     <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${extra}
     <div class="row">${row}</div></div></article></li>`;
@@ -230,6 +254,12 @@ function render(){
   $("grid").innerHTML=shown.length?shown.map(it=>card(it,cm[it.id])).join(""):'<li class="empty">Nothing in this range right now.</li>';
   const nClaimed=open.filter(it=>cm[it.id]).length;
   $("count").textContent=isOwner?`${open.length} piece${open.length===1?"":"s"} · ${nClaimed} claimed`:"";
+  const avail=new Set(open.filter(it=>!cm[it.id]).map(it=>it.id));
+  for(const id of [...picked])if(!avail.has(id))picked.delete(id);
+  const vis=shown.filter(it=>!cm[it.id]).map(it=>it.id);
+  $("selrow").hidden=!(writable&&loaded&&vis.length);
+  $("selall").textContent=vis.length&&vis.every(id=>picked.has(id))?"Clear selection":"Select all";
+  updateCart();
   $("recv").hidden=true;
   if(isOwner){
     const got=ITEMS.filter(it=>received[it.id]);
@@ -245,7 +275,7 @@ let tt;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clear
 
 function clean(raw){
   const out={};const ids=new Set(ITEMS.map(i=>i.id));
-  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,from:String(c.from||"").slice(0,60)}}
+  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,paid:Number(c.paid)||0,from:String(c.from||"").slice(0,60)}}
   return out;
 }
 async function load(){
@@ -270,15 +300,37 @@ async function act(body,ok){
   finally{busy=false;load()}
 }
 
-function openForm(id){
-  const it=ITEMS.find(x=>x.id===id);if(!it)return;
-  openId=id;lastFocus=document.activeElement;
-  $("dtitle").textContent=it.name;
-  $("dremind").textContent="Daisy's pick: "+it.detail;
+const r2=n=>Math.round(n*100)/100;
+function totals(ids){
+  const its=ITEMS.filter(i=>ids.includes(i.id));
+  const sub=r2(its.reduce((a,i)=>a+i.price,0)),tax=r2(sub*TAX),ship=r2(SHIP*its.length);
+  return {its,sub,tax,ship,total:r2(sub+tax+ship)};
+}
+function updateCart(){
+  const n=picked.size,t=totals([...picked]);
+  $("cart").hidden=!n;document.body.classList.toggle("has-cart",!!n);
+  $("cartsum").textContent=n?`${n} gift${n===1?"":"s"} · about ${money(t.total)}`:"";
+}
+function openForm(){
+  const ids=[...picked];if(!ids.length)return;
+  const t=totals(ids);lastFocus=document.activeElement;payClicked=false;
+  $("lines").innerHTML=t.its.map(i=>`<li><span>${esc(i.name)}<br><span class="sub">${esc(i.detail)}</span></span><span>${money(i.price)}</span></li>`).join("")+
+    `<li class="sub"><span>Estimated tax</span><span>${money(t.tax)}</span></li><li class="sub"><span>Estimated shipping</span><span>${money(t.ship)}</span></li><li class="tot"><span>Total</span><span>${money(t.total)}</span></li>`;
+  const pl=$("paylink");
+  if(PAYPAL){pl.href=`https://paypal.me/${encodeURIComponent(PAYPAL)}/${t.total.toFixed(2)}USD`;pl.textContent=`Pay ${money(t.total)} with PayPal`;$("payhint").textContent="After you pay, come back here and tap I've paid."}
+  else{pl.removeAttribute("href");pl.textContent="PayPal link coming soon";$("payhint").textContent="Daisy is still connecting PayPal. Check back soon."}
   $("nm").value=store("wl-name")||"";$("anon").checked=false;$("nm").disabled=false;$("nt").value="";$("ferr").hidden=true;
   $("dlg").hidden=false;$("nm").focus();
 }
-function closeForm(){$("dlg").hidden=true;openId=null;if(lastFocus)lastFocus.focus()}
+function closeForm(){$("dlg").hidden=true;if(lastFocus)lastFocus.focus()}
+$("paylink").addEventListener("click",()=>{if(PAYPAL)payClicked=true});
+$("cartgo").addEventListener("click",openForm);
+$("selall").addEventListener("click",()=>{
+  const cm=claims();
+  const vis=ITEMS.filter(it=>!received[it.id]&&!cm[it.id]&&FILT[filter](it.price)).map(it=>it.id);
+  const all=vis.every(id=>picked.has(id));
+  vis.forEach(id=>all?picked.delete(id):picked.add(id));render();
+});
 
 document.querySelector(".chips").addEventListener("click",e=>{
   const b=e.target.closest(".chip");if(!b)return;
@@ -289,7 +341,7 @@ document.querySelector(".chips").addEventListener("click",e=>{
 document.body.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!API)return;
   const d=b.dataset;
-  if(d.claim)openForm(d.claim);
+  if(d.pick){picked.has(d.pick)?picked.delete(d.pick):picked.add(d.pick);render();return}
   else if(d.unclaim)act({action:"unclaim",item:d.unclaim},"Undone. It's back on the list.");
   else if(d.recv)act({action:"recv",item:d.recv},"Marked as received.");
   else if(d.unrecv)act({action:"unrecv",item:d.unrecv},"Back on your list.");
@@ -301,13 +353,18 @@ $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeForm()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)closeForm()});
 $("form").addEventListener("submit",e=>{
   e.preventDefault();
-  const id=openId,anon=$("anon").checked,name=$("nm").value.trim(),nt=$("nt").value.trim();
-  if(!anon&&!name){$("ferr").textContent="Add your name, or choose Stay anonymous.";$("ferr").hidden=false;return}
-  if(claims()[id]){$("ferr").textContent="Someone just claimed this one.";$("ferr").hidden=false;return}
+  const ids=[...picked],anon=$("anon").checked,name=$("nm").value.trim(),nt=$("nt").value.trim();
+  const err=t=>{$("ferr").textContent=t;$("ferr").hidden=false};
+  if(!ids.length){closeForm();return}
+  if(!PAYPAL)return err("PayPal isn't connected yet, so gifts can't be sent right now.");
+  if(!anon&&!name)return err("Add your name, or choose Stay anonymous.");
+  if(!payClicked)return err("Tap the PayPal button and pay first, then tap I've paid.");
+  if(ids.some(id=>claims()[id]))return err("Someone just claimed one of these. Close this and check your selection.");
   if(name)store("wl-name",name);
+  const total=totals(ids).total;
   closeForm();
-  claimMap[id]={name:anon?"":name,anon,note:nt,at:Date.now(),mine:true};render();
-  act({action:"claim",item:id,name:anon?"":name,anon,note:nt},"Marked as purchased. Thank you!");
+  ids.forEach(id=>{claimMap[id]={name:anon?"":name,anon,note:nt,at:Date.now(),mine:true}});picked.clear();render();
+  act({action:"claimMany",items:ids,name:anon?"":name,anon,note:nt,total},"Thank you! Daisy just got a ping.");
 });
 
 render();
