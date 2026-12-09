@@ -88,6 +88,12 @@ a{color:inherit}button{font:inherit;color:inherit}
 .btn.light{background:var(--blk-ink);color:var(--blk);border-color:var(--blk-ink)}
 .mini{background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;color:inherit}
 .empty{grid-column:1/-1;color:var(--mut);padding:24px 0}
+.tile.duo svg:first-of-type{left:9%;width:39%}.tile.duo svg:last-of-type{left:52%;width:39%}
+.parts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.35}
+.parts li{display:flex;flex-direction:column}
+.parts a{position:relative;z-index:2;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.parts span{color:var(--mut);font-size:13px}
+.is-claimed .parts span{color:var(--blk-ink);opacity:.68}
 .btn.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#100e0f)}
 .card.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .cart{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
@@ -194,6 +200,12 @@ const ITEMS=[
   {id:"daphne",brand:"Intimisa",shop:"Intimisa",name:"Daphne's Hollow Out Set",detail:"Size S · blue",price:58.99,g:"set",url:"https://intimisa.com/collections/best-sellers/products/daphnes-hollow-out-set?variant=44136556069101"},
   {id:"ellen",brand:"Intimisa",shop:"Intimisa",name:"Ellen's Lace Bodysuit",detail:"Size S · black",price:60.99,g:"body",url:"https://intimisa.com/collections/best-sellers/products/ellens-lace-bodysuit-1"},
   {id:"nikebra",brand:"Nike",shop:"Nike",name:"Pro Sculpt sports bra",detail:"Size S · Black/Light Thistle/Sapphire (purple and lilac with a black band)",price:75,g:"bra",url:"https://www.nike.com/t/pro-sculpt-womens-medium-support-padded-short-sleeve-sports-bra-1Z3VBr0Y/IQ0366-010"},
+  {id:"alo-serenity",brand:"Alo",shop:"Alo",name:"Serenity set",detail:"Ivory",price:256,g:["coverup","widepant"],url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796",parts:[
+    {name:"Cropped Serenity Coverup",detail:"Size S",price:128,url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796"},
+    {name:"Serenity Wide Leg Sweatpant",detail:"Size M",price:128,url:"https://www.aloyoga.com/products/w54162r-serenity-wide-leg-sweatpant-ivory?variant=43774125670580"}]},
+  {id:"alo-heartthrob",brand:"Alo",shop:"Alo",name:"Airbrush Heart Throb set",detail:"Navy/White",price:222,g:["throbbra","legging"],url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463",parts:[
+    {name:"Airbrush Heart Throb Bra",detail:"Size S",price:88,url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463"},
+    {name:"High-Waist Heart Throb Legging",detail:"Size M · 28\" inseam",price:134,url:"https://www.aloyoga.com/products/w51298r-airbrush-high-waist-heart-throb-legging-navy-white?variant=50661938921831"}]},
   {id:"airvibe",brand:"Bellesa",shop:"Bellesa",name:"AirVibe",detail:"One size",price:89,g:"pouch",url:"https://www.bboutique.co/sex-toys/womens-vibrators/clit-suction-vibrators/airvibe-4839003029613"}
 ];
 const G={
@@ -206,6 +218,10 @@ const G={
   bra:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"26.5 7.5 67 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M49 10 Q60 15 71 10 M49 10 L37 15 Q30 19 29 29 L39 32 L41 27 L42 53 L78 53 L79 27 L81 32 L91 29 Q90 19 83 15 L71 10\"/><path d=\"M42 44 L78 44\"/><path d=\"M58 15 C50 21 49 31 55 35 C60 38 66 34 66 27 C66 21 62 17 58 15 Z\"/><path d=\"M69 13.5 C74 24 72 36 60 44 M79 30 L68 44\" stroke-width=\"1.35\"/></svg>",
   board:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"13.3 19.2 93.3 51.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><g transform=\"rotate(-18 60 45)\"><path d=\"M17 45 C17 37 23 34 30 34.5 Q60 38.5 90 34.5 C97 34 103 37 103 45 C103 53 97 56 90 55.5 Q60 51.5 30 55.5 C23 56 17 53 17 45 Z\"/><path d=\"M24 45 C24 40.5 27 38.5 31 38.8 Q60 42 89 38.8 C93 38.5 96 40.5 96 45 C96 49.5 93 51.5 89 51.2 Q60 48 31 51.2 C27 51.5 24 49.5 24 45 Z\" stroke-width=\"1.08\" opacity=\".5\"/><rect x=\"38\" y=\"38\" width=\"10\" height=\"14\" rx=\"3\"/><rect x=\"72\" y=\"38\" width=\"10\" height=\"14\" rx=\"3\"/><path d=\"M36 41 L50 41 M36 48 L50 48 M70 41 L84 41 M70 48 L84 48\" stroke-width=\"2.16\"/></g></svg>",
   suit:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"28.5 7.8 63 78.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M51 17 C50 8 70 8 69 17\"/><ellipse cx=\"60\" cy=\"16\" rx=\"6\" ry=\"5\"/><path d=\"M51 17 L41 22 L31 50 L37.5 52.5 L44 33 L44 52 L42 84 L56 84 L60 58 L64 84 L78 84 L76 52 L76 33 L82.5 52.5 L89 50 L79 22 L69 17\"/><path d=\"M60 21 L60 58\"/><path d=\"M44 47 L50 47 M70 47 L76 47 M47.5 36 L51.5 43 M72.5 36 L68.5 43 M42.6 79 L55.6 79 M64.4 79 L77.4 79 M32.5 46.5 L39 49\" stroke-width=\"1.22\"/></svg>",
+  coverup:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"22.5 5.3 75 51.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M52 15 L52 9 Q60 6.5 68 9 L68 15\"/><path d=\"M55 9.6 L55 14.5 M58 9 L58 14.8 M62 9 L62 14.8 M65 9.6 L65 14.5\" stroke-width=\"0.94\"/><path d=\"M52 15 Q44 16 37 19 L25 50 L33 53.5 L41 33 L40 54 L80 54 L79 33 L87 53.5 L95 50 L83 19 Q76 16 68 15 Q60 18 52 15 Z\"/><path d=\"M40.3 48 L79.7 48 M26.6 46 L34.6 49.4 M93.4 46 L85.4 49.4\" stroke-width=\"1.22\"/></svg>",
+  widepant:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"26.5 5.5 67 81\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M41 8 L79 8 L79.5 16 L40.5 16 Z\"/><path d=\"M57 16 Q55 22 55.5 26 M63 16 Q65 22 64.5 26\" stroke-width=\"1.22\"/><path d=\"M40.5 16 L29 84 L56 84 L60 36 L64 84 L91 84 L79.5 16\"/><path d=\"M45 20 Q49 25 47 31 M75 20 Q71 25 73 31\" stroke-width=\"1.08\"/></svg>",
+  legging:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"38.5 3.5 43 83\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M44 6 L76 6 L76.5 17 L43.5 17 Z\"/><path d=\"M43.5 17 L41 84 L54 84 L60 37 L66 84 L79 84 L76.5 17\"/><path d=\"M45 21 C51 30 56 34 60 37 C64 34 69 30 75 21 M43 30 Q44 58 46.5 82 M77 30 Q76 58 73.5 82\" stroke-width=\"1.08\"/></svg>",
+  throbbra:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"37.5 7.5 45 51\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M45 10 L46.5 29 M75 10 L73.5 29\"/><path d=\"M46.5 29 Q60 46 73.5 29\"/><path d=\"M46.5 29 L40 33 L40 56 L80 56 L80 33 L73.5 29\"/><path d=\"M48.5 31.5 Q60 43 71.5 31.5 M40 48 L80 48\" stroke-width=\"1.08\"/><path d=\"M40 51.5 L80 51.5\" stroke-width=\"0.81\"/></svg>",
   pouch:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"24.5 12.5 67.2 69\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M47 15 C36 15 27 28 27 45 C27 65 41 79 59 79 C78 79 91 65 89 46 C88 35 82 27 74 23\"/><path d=\"M61 30 C61 41 65 51 61 59 C57 64 52 60 51 51 C50 41 52 31 55 23 C56 18 52 15 47 15\"/><circle cx=\"67\" cy=\"24\" r=\"7.5\"/><circle cx=\"67\" cy=\"24\" r=\"3.4\"/><path d=\"M76 31 C85 40 86 59 75 70 M80 28 C91 40 92 62 79 73\" /><path d=\"M76 31 L80 28 M75 70 L79 73\" stroke-width=\"1.35\"/></svg>"
 };
 const FILT={all:()=>true,u100:p=>p<100,mid:p=>p>=100&&p<=500,spl:p=>p>500};
@@ -234,7 +250,7 @@ function card(it,c){
   let row,extra="";
   if(!c){
     const on=picked.has(it.id);
-    row=`<span class="price">${money(it.price)}</span><a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">View</a>`+
+    row=`<span class="price">${it.parts?"Set ":""}${money(it.price)}</span>${it.parts?"":`<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">View</a>`}`+
       (writable&&loaded?`<button class="btn${on?" on":""}" data-pick="${it.id}" aria-pressed="${on}">${on?"Selected":"Select"}</button>`:"");
   }else if(isOwner){
     const isNew=c.at>prevSeen&&prevSeen>0;
@@ -246,8 +262,8 @@ function card(it,c){
     row=c.mine?`<button class="mini" data-unclaim="${it.id}">Undo</button>`:"";
   }
   return `<li><article class="card${c?" is-claimed":""}${!c&&picked.has(it.id)?" sel":""}" aria-label="${esc(it.name)}${c?", claimed":""}">
-    <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a><div class="tile">${G[it.g]||G.pouch}</div>
-    <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${extra}
+    <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a><div class="tile${Array.isArray(it.g)?" duo":""}">${Array.isArray(it.g)?it.g.map(k=>G[k]||"").join(""):(G[it.g]||G.pouch)}</div>
+    <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${it.parts?`<ul class="parts">${it.parts.map(p=>`<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span>${esc(p.detail)} · ${money(p.price)}</span></li>`).join("")}</ul>`:""}${extra}
     <div class="row">${row}</div></div></article></li>`;
 }
 
@@ -318,7 +334,7 @@ function updateCart(){
 function openForm(){
   const ids=[...picked];if(!ids.length)return;
   const t=totals(ids);lastFocus=document.activeElement;payClicked=false;
-  $("lines").innerHTML=t.its.map(i=>`<li><span>${esc(i.name)}<br><span class="sub">${esc(i.detail)}</span></span><span>${money(i.price)}</span></li>`).join("")+
+  $("lines").innerHTML=t.its.map(i=>`<li><span>${esc(i.name)}<br><span class="sub">${esc(i.parts?i.parts.map(p=>p.name+", "+p.detail).join(" + "):i.detail)}</span></span><span>${money(i.price)}</span></li>`).join("")+
     `<li class="sub"><span>Estimated tax</span><span>${money(t.tax)}</span></li><li class="sub"><span>Estimated shipping</span><span>${money(t.ship)}</span></li><li class="tot"><span>Total</span><span>${money(t.total)}</span></li>`;
   const pl=$("paylink");
   if(PAYPAL){pl.href=`https://paypal.me/${encodeURIComponent(PAYPAL)}/${t.total.toFixed(2)}USD`;pl.textContent=`Pay ${money(t.total)} with PayPal`;$("payhint").textContent="After you pay, come back here and tap I've paid."}
