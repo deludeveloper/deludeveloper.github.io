@@ -84,14 +84,35 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
 .tally p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:8px 0 0;font-size:15px}
 .tally b{font-weight:500;font-variant-numeric:tabular-nums}
 .tally .over{color:var(--acc)}
-.ggrid{padding:18px 0 8px}
+.ggrid{padding:12px 0 8px}
+.money{background:var(--tile);padding:16px 16px 14px}
+.mbar{position:relative;display:flex;height:14px;background:var(--bg);border:1px solid var(--ink)}
+.mbar i{display:block;height:100%}
+.ms{background:var(--ink)}
+.mt{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 6px)}
+.mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--acc);transform:translateX(-1px)}
+.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;margin:14px 0 0}
+.mstats div{margin:0}
+.mstats dt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.mstats dd{margin:2px 0 0;font:500 28px/1.1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+.mstats small{font-size:13px;color:var(--mut)}
+.mstats .neg dd,.mstats .neg dt{color:var(--acc)}
+.sw{width:12px;height:12px;border:1px solid var(--ink);flex:none}
+.sw.ms{background:var(--ink)}.sw.ml{background:var(--bg)}
+.mnote{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.gsub{font:500 15px Jost,sans-serif;margin:22px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+.gsub small{color:var(--mut);font-size:13px}
+.grow .listed{margin:0;display:grid;gap:1px}
+.grow .listed b{font-weight:500;font-size:16px;color:var(--ink)}
+.grow .listed span{color:var(--mut);font-size:13px}
+.diff{margin:-4px 0 0;font-size:13px;color:var(--mut)}
+.diff.up{color:var(--acc)}
 .gcard .tile{background:light-dark(#efe1dc,#241d1e)}
 .tag{position:absolute;left:10px;top:10px;z-index:2;background:var(--acc);color:light-dark(#fff,#100e0f);font:500 12px/1 Jost,sans-serif;padding:6px 9px}
 .gcard.done .tag{background:var(--ink);color:var(--bg)}
 .gcard.done .tile svg,.gcard.done .body>*:not(.grow){opacity:.5}
 .gcard.done h3{text-decoration:line-through;text-decoration-thickness:1px}
 .grow{margin-top:auto;padding-top:14px;display:grid;gap:10px}
-.grow .listed{color:var(--mut);font-size:14px}
 .paid{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
 .amt{display:flex;align-items:center;border:1px solid var(--ink);background:var(--bg);height:44px;padding:0 0 0 10px;color:var(--ink);font-size:16px;flex:0 1 128px}
 .amt input{width:100%;border:0;background:transparent;color:inherit;font:16px Jost,sans-serif;font-variant-numeric:tabular-nums;height:100%;padding:0 8px 0 4px}
@@ -106,6 +127,10 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
 .grow .mini{position:relative;z-index:2;min-height:30px;font-size:13px;color:var(--mut);justify-self:start}
 @media(max-width:600px){
 .gifts h2{font-size:28px}.gtop h3{font-size:22px}.sent b{font-size:24px}
+.money{padding:14px 12px 12px}
+.mstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.mstats dd{font-size:22px}
+.grow .listed b{font-size:14px}.grow .listed span{font-size:12px}
 .tag{left:6px;top:6px;font-size:11px;padding:5px 7px}
 .paid{flex-direction:column;align-items:stretch;gap:4px;font-size:12px}
 .amt{flex:none;height:40px}
@@ -145,6 +170,7 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
 .det{font-size:15px;color:var(--mut);margin:4px 0 0}
 .row{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .price{font-size:25px;margin-right:auto;white-space:nowrap}
+.price small{display:block;font:13px Jost,sans-serif;color:var(--mut)}
 .is-claimed{background:var(--blk);color:var(--blk-ink);border-color:var(--blk)}
 .is-claimed .tile{background:rgba(255,255,255,.06);color:var(--blk-ink)}
 .is-claimed .tile svg{opacity:.55}
@@ -240,29 +266,30 @@ body.has-cart .toast{bottom:96px}
 <script>
 {
 const PAYPAL="binster1"; // PayPal.me username
-const TAX=0.08875; // NYC sales tax. Clothing and shoes under $110 a piece (cl:1) aren't taxed.
-// Shipping each store charged to ZIP 11210 (checked Dec 11, 2026): free at or above "free", otherwise "fee".
-const SHIPS={Liv:{fee:0},evo:{free:50,fee:0},Oysho:{free:70,fee:0},On:{free:50,fee:0},Etsy:{fee:0},Oura:{fee:0},Alo:{fee:0},
-  Intimisa:{free:100,fee:10},Nike:{fee:8},Bellesa:{free:99,fee:10},TYMO:{fee:7.92}};
+// tx and sh: the NYC tax and the shipping to ZIP 11210 for each piece, read off each store's cart on Dec 11, 2026.
+// Tax is 8.875%, except clothing and shoes under $110 a piece (cl:1), which aren't taxed. sh:null = the store only shows
+// shipping after a full address. Guests pay the full cost, so Daisy never pays extra.
+const full=it=>Math.round((it.price+(it.tx||0)+(it.sh||0))*100)/100;
+const costNote=it=>`${money(it.price)}${it.tx?` + ${money(it.tx)} tax`:" · no tax"} · ${it.shn?esc(it.shn):it.sh==null?"shipping at checkout":it.sh?`${money(it.sh)} shipping`:"free shipping"}`;
 const API="https://script.google.com/macros/s/AKfycby7C1Iq57Ko22AunA8N2nEnSkz4c0599_of5ID-7FLU-YovJ0L9D9opi9gf4PrkZQ8K/exec";
 const ITEMS=[
-  {id:"bike",brand:"Liv",shop:"Liv",name:"Langma Advanced 0 road bike",detail:"Size XS · Camel Silk/Chrome",price:4500,g:"bike",url:"https://www.liv-cycling.com/us/langma-advanced-0-2026"},
-  {id:"burton",brand:"Burton",shop:"evo",name:"Instigator PurePop Camber snowboard",detail:"145 cm · camber, soft flex",price:459.95,g:"board",url:"https://www.evo.com/products/252541-burton-instigator-purepop-camber-snowboard"},
-  {id:"oyshosuit",cl:1,brand:"Oysho",shop:"Oysho",name:"Wool blend SKI flare jumpsuit",detail:"Size M · Pale mink, water-resistant",price:449,g:"flaresuit",url:"https://www.oysho.com/us/waterresistant-10k-fellex-wool-blend-ski-flare-stretch-jumpsuit-l36750626?colorId=771&pelement=246216966&categoryId=1010872128"},
-  {id:"cloudboom",cl:1,brand:"On",shop:"On",name:"Cloudboom Volt running shoes",detail:"Women's 8.5 · Celeste | Isle (blue)",price:200,g:"shoe",url:"https://www.on.com/en-us/products/cloudboom-volt-w-3wf3074/womens/celeste-isle-shoes-3WF30745531"},
-  {id:"ring",brand:"Dani Barbe",shop:"Etsy",name:"Green ombre stacking ring",detail:"Size 6 · gold band (can't be resized)",price:136,g:"ring",url:"https://www.etsy.com/listing/745126367/ombre-ring-green-stacking-ring-unique?variation0=1209361248"},
-  {id:"oura",brand:"Oura",shop:"Oura",name:"Oura Ring 5",detail:"Brushed Silver · size with Oura's sizing kit first",price:499,g:"smart",url:"https://ouraring.com/store/rings/oura-ring-5/brushed-silver"},
-  {id:"daphne",cl:1,brand:"Intimisa",shop:"Intimisa",name:"Daphne's Hollow Out Set",detail:"Size S · blue",price:58.99,g:"set",url:"https://intimisa.com/collections/best-sellers/products/daphnes-hollow-out-set?variant=44136556069101"},
-  {id:"ellen",cl:1,brand:"Intimisa",shop:"Intimisa",name:"Ellen's Lace Bodysuit",detail:"Size S · black",price:60.99,g:"body",url:"https://intimisa.com/collections/best-sellers/products/ellens-lace-bodysuit-1"},
-  {id:"nikebra",cl:1,brand:"Nike",shop:"Nike",name:"Pro Sculpt sports bra",detail:"Size S · Black/Light Thistle/Sapphire (purple and lilac with a black band)",price:75,g:"bra",url:"https://www.nike.com/t/pro-sculpt-womens-medium-support-padded-short-sleeve-sports-bra-1Z3VBr0Y/IQ0366-010"},
-  {id:"alo-serenity",cl:1,brand:"Alo",shop:"Alo",name:"Serenity set",detail:"Ivory",price:256,g:["coverup","widepant"],url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796",parts:[
+  {id:"bike",tx:399.38,sh:0,brand:"Liv",shop:"Liv",name:"Langma Advanced 0 road bike",detail:"Size XS · Camel Silk/Chrome",price:4500,g:"bike",url:"https://www.liv-cycling.com/us/langma-advanced-0-2026"},
+  {id:"burton",tx:40.82,sh:0,brand:"Burton",shop:"evo",name:"Instigator PurePop Camber snowboard",detail:"145 cm · camber, soft flex",price:459.95,g:"board",url:"https://www.evo.com/products/252541-burton-instigator-purepop-camber-snowboard"},
+  {id:"oyshosuit",tx:39.85,sh:0,cl:1,brand:"Oysho",shop:"Oysho",name:"Wool blend SKI flare jumpsuit",detail:"Size M · Pale mink, water-resistant",price:449,g:"flaresuit",url:"https://www.oysho.com/us/waterresistant-10k-fellex-wool-blend-ski-flare-stretch-jumpsuit-l36750626?colorId=771&pelement=246216966&categoryId=1010872128"},
+  {id:"cloudboom",tx:17.75,sh:0,cl:1,brand:"On",shop:"On",name:"Cloudboom Volt running shoes",detail:"Women's 8.5 · Celeste | Isle (blue)",price:200,g:"shoe",url:"https://www.on.com/en-us/products/cloudboom-volt-w-3wf3074/womens/celeste-isle-shoes-3WF30745531"},
+  {id:"ring",tx:12.07,sh:0,brand:"Dani Barbe",shop:"Etsy",name:"Green ombre stacking ring",detail:"Size 6 · gold band (can't be resized)",price:136,g:"ring",url:"https://www.etsy.com/listing/745126367/ombre-ring-green-stacking-ring-unique?variation0=1209361248"},
+  {id:"oura",tx:44.29,sh:0,brand:"Oura",shop:"Oura",name:"Oura Ring 5",detail:"Brushed Silver · size with Oura's sizing kit first",price:499,g:"smart",url:"https://ouraring.com/store/rings/oura-ring-5/brushed-silver"},
+  {id:"daphne",tx:0,sh:0,shn:"free shipping if ordered with Ellen's bodysuit",cl:1,brand:"Intimisa",shop:"Intimisa",name:"Daphne's Hollow Out Set",detail:"Size S · blue",price:58.99,g:"set",url:"https://intimisa.com/collections/best-sellers/products/daphnes-hollow-out-set?variant=44136556069101"},
+  {id:"ellen",tx:0,sh:0,shn:"free shipping if ordered with Daphne's set",cl:1,brand:"Intimisa",shop:"Intimisa",name:"Ellen's Lace Bodysuit",detail:"Size S · black",price:60.99,g:"body",url:"https://intimisa.com/collections/best-sellers/products/ellens-lace-bodysuit-1"},
+  {id:"nikebra",tx:0,sh:0,cl:1,brand:"Nike",shop:"Nike",name:"Pro Sculpt sports bra",detail:"Size S · Black/Light Thistle/Sapphire (purple and lilac with a black band)",price:75,g:"bra",url:"https://www.nike.com/t/pro-sculpt-womens-medium-support-padded-short-sleeve-sports-bra-1Z3VBr0Y/IQ0366-010"},
+  {id:"alo-serenity",tx:22.72,sh:0,cl:1,brand:"Alo",shop:"Alo",name:"Serenity set",detail:"Ivory",price:256,g:["coverup","widepant"],url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796",parts:[
     {name:"Cropped Serenity Coverup",detail:"Size S",price:128,url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796"},
     {name:"Serenity Wide Leg Sweatpant",detail:"Size M",price:128,url:"https://www.aloyoga.com/products/w54162r-serenity-wide-leg-sweatpant-ivory?variant=43774125670580"}]},
-  {id:"alo-heartthrob",cl:1,brand:"Alo",shop:"Alo",name:"Airbrush Heart Throb set",detail:"Navy/White",price:222,g:["throbbra","legging"],url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463",parts:[
+  {id:"alo-heartthrob",tx:11.89,sh:0,cl:1,brand:"Alo",shop:"Alo",name:"Airbrush Heart Throb set",detail:"Navy/White",price:222,g:["throbbra","legging"],url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463",parts:[
     {name:"Airbrush Heart Throb Bra",detail:"Size S",price:88,url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463"},
     {name:"High-Waist Heart Throb Legging",detail:"Size M · 28\" inseam",price:134,url:"https://www.aloyoga.com/products/w51298r-airbrush-high-waist-heart-throb-legging-navy-white?variant=50661938921831"}]},
-  {id:"airvibe",brand:"Bellesa",shop:"Bellesa",name:"AirVibe",detail:"One size",price:89,g:"pouch",url:"https://www.bboutique.co/sex-toys/womens-vibrators/clit-suction-vibrators/airvibe-4839003029613"},
-  {id:"tymo",brand:"TYMO",shop:"TYMO",name:"CurlPro automatic curling iron",detail:"1-inch barrel · champagne",price:69.99,g:"curler",url:"https://tymobeauty.com/products/tymo-curlpro"}
+  {id:"airvibe",tx:7.9,sh:10,shn:"about $10 shipping (estimate)",brand:"Bellesa",shop:"Bellesa",name:"AirVibe",detail:"One size",price:89,g:"pouch",url:"https://www.bboutique.co/sex-toys/womens-vibrators/clit-suction-vibrators/airvibe-4839003029613"},
+  {id:"tymo",tx:6.91,sh:7.92,brand:"TYMO",shop:"TYMO",name:"CurlPro automatic curling iron",detail:"1-inch barrel · champagne",price:69.99,g:"curler",url:"https://tymobeauty.com/products/tymo-curlpro"}
 ];
 const G={
   bike:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"8.5 22.7 103 60.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"30\" cy=\"62\" r=\"19\"/><circle cx=\"30\" cy=\"62\" r=\"16.5\"/><circle cx=\"90\" cy=\"62\" r=\"19\"/><circle cx=\"90\" cy=\"62\" r=\"16.5\"/><circle cx=\"30\" cy=\"62\" r=\"1.5\"/><circle cx=\"90\" cy=\"62\" r=\"1.5\"/><path d=\"M55 64 L49 34 L80 30 L82 38 L55 64 L30 62 L49 34 M82 38 L88 55 Q90 60 90 62 M49 34 L48 27 M40 26.5 Q47 24.5 56 25.5 M80 30 L87 28.5 Q93 28 93 34 Q93 39.5 88.5 40 M87 28.5 L85 28.5\"/><circle cx=\"55\" cy=\"64\" r=\"5\"/><path d=\"M55 64 L59 70\"/></svg>",
@@ -307,7 +334,7 @@ function card(it,c){
   let row,extra="";
   if(!c){
     const on=picked.has(it.id);
-    row=`<span class="price">${it.parts?"Set ":""}${money(it.price)}</span>${it.parts?"":`<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">View</a>`}`+
+    row=`<span class="price">${it.parts?"Set ":""}${money(full(it))}<small>with tax and shipping</small></span>${it.parts?"":`<a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">View</a>`}`+
       (writable&&loaded?`<button class="btn${on?" on":""}" data-pick="${it.id}" aria-pressed="${on}">${on?"Selected":"Select"}</button>`:"");
   }else if(isOwner){
     const isNew=c.at>prevSeen&&prevSeen>0;
@@ -331,14 +358,29 @@ function giftGroups(cm){
 }
 function giftHTML(g){
   const c=g.c,cm=claims(),isNew=c.at>prevSeen&&prevSeen>0;
-  const items=[...g.items].sort((a,b)=>!!received[a.id]-!!received[b.id]);
-  const spent=r2(g.items.reduce((a,it)=>a+(cm[it.id].spent||0),0)),left=r2(c.paid-spent),nb=g.items.filter(it=>received[it.id]).length;
-  const pct=c.paid?Math.min(100,spent/c.paid*100):0;
-  const tally=c.paid?`<div class="tally"><div class="meter${left<0?" over":""}"><i style="width:${pct.toFixed(1)}%"></i></div><p><span>Spent <b>${money(spent)}</b></span><span>${left<0?`<b class="over">${money(-left)}</b> over`:`<b>${money(left)}</b> left`}</span><span>${nb} of ${g.items.length} bought</span></p></div>`
-    :`<div class="tally"><p><span>Spent <b>${money(spent)}</b></span><span>${nb} of ${g.items.length} bought</span></p></div>`;
+  const toBuy=g.items.filter(it=>!received[it.id]),bought=g.items.filter(it=>received[it.id]);
+  const spent=r2(g.items.reduce((a,it)=>a+(cm[it.id].spent||0),0));
+  const pending=toBuy.filter(it=>cm[it.id].spent==null),still=r2(pending.reduce((a,it)=>a+full(it),0));
+  const left=r2(c.paid-spent-still),base=Math.max(c.paid,spent+still)||1,pc=v=>(Math.max(0,v)/base*100).toFixed(2);
+  const noShip=pending.filter(it=>it.sh==null).map(it=>it.name);
+  const money_=c.paid?`<div class="money">
+      <div class="mbar${left<0?" over":""}" role="img" aria-label="Of ${money(c.paid)} sent: ${money(spent)} spent, ${money(still)} still to buy, ${left<0?money(-left)+" over":money(left)+" left over"}">
+        <i class="ms" style="width:${pc(spent)}%"></i><i class="mt" style="width:${pc(still)}%"></i>${left<0?`<b class="mark" style="left:${pc(c.paid)}%"></b>`:""}</div>
+      <dl class="mstats">
+        <div><dt><span class="sw ms"></span>Spent</dt><dd>${money(spent)}</dd><small>${bought.length} of ${g.items.length} bought</small></div>
+        <div><dt><span class="sw mt"></span>Still to buy</dt><dd>${money(still)}</dd><small>${pending.length} piece${pending.length===1?"":"s"} at full cost</small></div>
+        <div class="${left<0?"neg":""}"><dt><span class="sw ml"></span>${left<0?"Over":"Left over"}</dt><dd>${money(Math.abs(left))}</dd><small>${left<0?"more than was sent":"after the rest"}</small></div>
+      </dl>${noShip.length?`<p class="mnote">Still to buy leaves out shipping for ${esc(noShip.join(", "))}, because the store only shows it at checkout.</p>`:""}</div>`
+    :`<div class="money"><dl class="mstats"><div><dt>Spent</dt><dd>${money(spent)}</dd><small>${bought.length} of ${g.items.length} bought</small></div></dl></div>`;
   return `<article class="gift"><div class="gtop"><div><h3>From ${esc(who(c))}</h3><p class="gmeta">${c.at?day(c.at):""}${isNew?'<span class="new">New</span>':""}</p>${c.note?`<p class="quote">“${esc(c.note)}”</p>`:""}</div>
-    <div class="sent"><span>Sent on PayPal</span><b>${c.paid?money(c.paid):"Not recorded"}</b></div></div>${tally}
-    <ul class="grid ggrid">${items.map(it=>giftCard(it,cm[it.id],c)).join("")}</ul></article>`;
+    <div class="sent"><span>Sent on PayPal</span><b>${c.paid?money(c.paid):"Not recorded"}</b></div></div>${money_}
+    ${toBuy.length?`<h4 class="gsub">To order <small>${toBuy.length}</small></h4><ul class="grid ggrid">${toBuy.map(it=>giftCard(it,cm[it.id],c)).join("")}</ul>`:""}
+    ${bought.length?`<h4 class="gsub">Bought <small>${bought.length}</small></h4><ul class="grid ggrid">${bought.map(it=>giftCard(it,cm[it.id],c)).join("")}</ul>`:""}</article>`;
+}
+function diffNote(d){
+  d=r2(d);
+  if(Math.abs(d)<0.01)return '<p class="diff">Exactly the full cost.</p>';
+  return d>0?`<p class="diff up">${money(d)} more than the full cost.</p>`:`<p class="diff">${money(-d)} less than the full cost.</p>`;
 }
 function giftCard(it,c,g){
   const done=!!received[it.id],brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
@@ -347,8 +389,8 @@ function giftCard(it,c,g){
     <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
     <div class="tile${Array.isArray(it.g)?" duo":""}"><span class="tag">${done?"Bought":"Money sent"}</span>${Array.isArray(it.g)?it.g.map(k=>G[k]||"").join(""):(G[it.g]||G.pouch)}</div>
     <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${parts}
-      <div class="grow"><span class="listed">Listed at ${money(it.price)}</span>
-        <label class="paid"><span>You paid</span><span class="amt">$<input type="text" inputmode="decimal" autocomplete="off" data-spent="${it.id}" value="${c.spent==null?"":c.spent.toFixed(2)}" placeholder="0.00" aria-label="What you paid for ${esc(it.name)}"></span></label>
+      <div class="grow"><p class="listed"><b>Full cost ${money(full(it))}</b><span>${costNote(it)}</span></p>
+        <label class="paid"><span>You paid</span><span class="amt">$<input type="text" inputmode="decimal" autocomplete="off" data-spent="${it.id}" value="${c.spent==null?"":c.spent.toFixed(2)}" placeholder="0.00" aria-label="What you paid for ${esc(it.name)}"></span></label>${c.spent==null?"":diffNote(c.spent-full(it))}
         <label class="tick"><input type="checkbox" data-bought="${it.id}"${done?" checked":""}><span>${done?"Bought":"Mark bought"}</span></label>
         <button class="mini" type="button" data-clear="${it.id}">Clear claim</button></div></div></article></li>`;
 }
@@ -356,7 +398,7 @@ function giftCard(it,c,g){
 function render(){
   const cm=claims();
   const open=ITEMS.filter(it=>!cm[it.id]&&!received[it.id]);
-  const shown=open.filter(it=>FILT[filter](it.price));
+  const shown=open.filter(it=>FILT[filter](full(it)));
   $("grid").innerHTML=shown.length?shown.map(it=>card(it,cm[it.id])).join(""):'<li class="empty">Nothing in this range right now.</li>';
   $("count").textContent=isOwner?`${open.length} piece${open.length===1?"":"s"} still open`:"";
   const avail=new Set(open.filter(it=>!cm[it.id]).map(it=>it.id));
@@ -422,23 +464,18 @@ async function act(body,ok){
 const r2=n=>Math.round(n*100)/100;
 function totals(ids){
   const its=ITEMS.filter(i=>ids.includes(i.id));
-  const sub=r2(its.reduce((a,i)=>a+i.price,0));
-  const taxable=its.reduce((a,i)=>a+(i.parts||[i]).reduce((b,p)=>b+(i.cl&&p.price<110?0:p.price),0),0);
-  const tax=r2(taxable*TAX),byShop={};
-  its.forEach(i=>{byShop[i.shop]=(byShop[i.shop]||0)+i.price});
-  const ship=r2(Object.entries(byShop).reduce((a,[k,v])=>{const r=SHIPS[k]||{fee:10};return a+(r.free!=null&&v>=r.free?0:r.fee)},0));
-  return {its,sub,tax,ship,total:r2(sub+tax+ship)};
+  return {its,total:r2(its.reduce((a,i)=>a+full(i),0))};
 }
 function updateCart(){
   const n=picked.size,t=totals([...picked]);
   $("cart").hidden=!n;document.body.classList.toggle("has-cart",!!n);
-  $("cartsum").textContent=n?`${n} gift${n===1?"":"s"} · about ${money(t.total)}`:"";
+  $("cartsum").textContent=n?`${n} gift${n===1?"":"s"} · ${money(t.total)}`:"";
 }
 function openForm(){
   const ids=[...picked];if(!ids.length)return;
   const t=totals(ids);lastFocus=document.activeElement;payClicked=false;
-  $("lines").innerHTML=t.its.map(i=>`<li><span>${esc(i.name)}<br><span class="sub">${esc(i.parts?i.parts.map(p=>p.name+", "+p.detail).join(" + "):i.detail)}</span></span><span>${money(i.price)}</span></li>`).join("")+
-    `<li class="sub"><span>Estimated tax</span><span>${money(t.tax)}</span></li><li class="sub"><span>Estimated shipping</span><span>${money(t.ship)}</span></li><li class="tot"><span>Total</span><span>${money(t.total)}</span></li>`;
+  $("lines").innerHTML=t.its.map(i=>`<li><span>${esc(i.name)}<br><span class="sub">${esc(i.parts?i.parts.map(p=>p.name+", "+p.detail).join(" + "):i.detail)}<br>${costNote(i)}</span></span><span>${money(full(i))}</span></li>`).join("")+
+    `<li class="sub"><span>Each price includes NYC tax and shipping to Daisy.</span><span></span></li><li class="tot"><span>Total</span><span>${money(t.total)}</span></li>`;
   const pl=$("paylink");
   if(PAYPAL){pl.href=`https://paypal.me/${encodeURIComponent(PAYPAL)}/${t.total.toFixed(2)}USD`;pl.textContent=`Pay ${money(t.total)} with PayPal`;$("payhint").textContent="After you pay, come back here and tap I've paid."}
   else{pl.removeAttribute("href");pl.textContent="PayPal link coming soon";$("payhint").textContent="Daisy is still connecting PayPal. Check back soon."}
@@ -450,7 +487,7 @@ $("paylink").addEventListener("click",()=>{if(PAYPAL)payClicked=true});
 $("cartgo").addEventListener("click",openForm);
 $("selall").addEventListener("click",()=>{
   const cm=claims();
-  const vis=ITEMS.filter(it=>!received[it.id]&&!cm[it.id]&&FILT[filter](it.price)).map(it=>it.id);
+  const vis=ITEMS.filter(it=>!received[it.id]&&!cm[it.id]&&FILT[filter](full(it))).map(it=>it.id);
   const all=vis.every(id=>picked.has(id));
   vis.forEach(id=>all?picked.delete(id):picked.add(id));render();
 });
