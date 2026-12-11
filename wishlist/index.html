@@ -50,6 +50,73 @@ a{color:inherit}button{font:inherit;color:inherit}
 <h1>Daisy's Wish List</h1>
 <p>A curated list of things I'd buy myself if I had less self-control. Please be my bad influence, and make sure to mark purchased when you're done so that I know who to hug <svg class="heart" viewBox="0 0 24 21" role="img" aria-label="heart"><path d="M12 20 C5.2 14.6 1 11 1 6.6 C1 3.4 3.5 1 6.6 1 C8.8 1 10.8 2.2 12 4 C13.2 2.2 15.2 1 17.4 1 C20.5 1 23 3.4 23 6.6 C23 11 18.8 14.6 12 20 Z"/></svg></p>
 <p class="notice" id="notice" hidden></p>
+<div class="vtabs" id="vtabs" hidden role="tablist" aria-label="Your views">
+<style>
+.vtabs{display:flex;gap:0;margin:16px 0 0;border-bottom:1px solid var(--line)}
+.vtabs button{min-height:48px;padding:0 16px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font:500 16px Jost,sans-serif;cursor:pointer;margin-bottom:-1px}
+.vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.vtabs small{font-size:13px;color:var(--mut);margin-left:4px}
+body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
+@media(max-width:600px){.vtabs button{flex:1;padding:0 8px;font-size:15px}}
+</style>
+<button type="button" role="tab" data-view="list" aria-selected="true">Wish list<small id="vt1"></small></button><button type="button" role="tab" data-view="gifts" aria-selected="false">Gifted to you<small id="vt2"></small></button>
+</div>
+<section class="gifts" id="gifts" hidden aria-labelledby="gtitle">
+<style>
+/* Owner only: gifts friends paid for. Daisy orders each piece, logs what she paid, and ticks it off. */
+.gifts{padding-top:18px}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.gifts h2{font-size:34px;line-height:1.1}
+.gsum{color:var(--mut);font-size:14px}
+.ghint{color:var(--mut);font-size:15px;margin:4px 0 0}
+.gift{margin-top:18px;border-top:1px solid var(--ink)}
+.gtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 20px;padding:16px 0 10px}
+.gtop h3{font-size:26px;line-height:1.1}
+.gtop .gmeta{color:var(--mut);font-size:14px;margin:4px 0 0;display:flex;align-items:center;gap:8px}
+.gtop .quote{margin-top:6px}
+.sent{text-align:right}
+.sent span{display:block;color:var(--mut);font-size:13px}
+.sent b{font:500 30px/1.1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+.tally{background:var(--tile);padding:12px 14px}
+.meter{height:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.meter.over i{background:var(--acc)}
+.tally p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:8px 0 0;font-size:15px}
+.tally b{font-weight:500;font-variant-numeric:tabular-nums}
+.tally .over{color:var(--acc)}
+.ggrid{padding:18px 0 8px}
+.gcard .tile{background:light-dark(#efe1dc,#241d1e)}
+.tag{position:absolute;left:10px;top:10px;z-index:2;background:var(--acc);color:light-dark(#fff,#100e0f);font:500 12px/1 Jost,sans-serif;padding:6px 9px}
+.gcard.done .tag{background:var(--ink);color:var(--bg)}
+.gcard.done .tile svg,.gcard.done .body>*:not(.grow){opacity:.5}
+.gcard.done h3{text-decoration:line-through;text-decoration-thickness:1px}
+.grow{margin-top:auto;padding-top:14px;display:grid;gap:10px}
+.grow .listed{color:var(--mut);font-size:14px}
+.paid{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.amt{display:flex;align-items:center;border:1px solid var(--ink);background:var(--bg);height:44px;padding:0 0 0 10px;color:var(--ink);font-size:16px;flex:0 1 128px}
+.amt input{width:100%;border:0;background:transparent;color:inherit;font:16px Jost,sans-serif;font-variant-numeric:tabular-nums;height:100%;padding:0 8px 0 4px}
+.amt input:focus{outline:none}.amt:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.tick{position:relative;z-index:2;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px;border:1px solid var(--ink);padding:0 12px}
+.tick input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border:1.5px solid var(--ink);background:var(--bg);display:grid;place-items:center;cursor:pointer;flex:none}
+.tick input::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);opacity:0}
+.tick input:checked{background:var(--ink)}
+.tick input:checked::after{opacity:1}
+.gcard.done .tick{background:var(--ink);color:var(--bg)}
+.gcard.done .tick input{border-color:var(--bg)}
+.grow .mini{position:relative;z-index:2;min-height:30px;font-size:13px;color:var(--mut);justify-self:start}
+@media(max-width:600px){
+.gifts h2{font-size:28px}.gtop h3{font-size:22px}.sent b{font-size:24px}
+.tag{left:6px;top:6px;font-size:11px;padding:5px 7px}
+.paid{flex-direction:column;align-items:stretch;gap:4px;font-size:12px}
+.amt{flex:none;height:40px}
+.tick{min-height:40px;font-size:13px;padding:0 10px}
+.grow{gap:8px;padding-top:10px}
+}
+</style>
+<div class="ghead"><h2 id="gtitle">Gifted to you</h2><span class="gsum" id="gsum"></span></div>
+<p class="ghint">Only you can see this. Order each piece, type what you paid with tax and shipping, then tick Bought.</p>
+<div id="glist"></div>
+</section>
 <div class="bar">
   <div class="chips" role="group" aria-label="Filter by price">
     <button class="chip" data-f="all" aria-pressed="true">Everything</button>
@@ -122,21 +189,6 @@ body.has-cart .toast{bottom:96px}
 <ul class="grid" id="grid" aria-label="Wish list"></ul>
 </main>
 
-<section class="wrap recv" id="recv" hidden>
-<style>
-.recv{padding-bottom:40px}
-.recv details{border-top:1px solid var(--line);padding-top:16px}
-.recv summary{cursor:pointer;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;min-height:44px;display:flex;align-items:center;gap:10px}
-.recv summary small{font:14px Jost,sans-serif;color:var(--mut)}
-.recv ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px}
-.recv li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
-.recv li span{color:var(--mut);font-size:15px;margin-right:auto}
-</style>
-<details>
-  <summary>Received <small>Only you can see this</small></summary>
-  <ul id="rlist"></ul>
-</details>
-</section>
 
 <footer class="wrap foot">
 <style>.foot{color:var(--mut);font-size:14px;padding-bottom:40px}.foot p{margin:0;border-top:1px solid var(--line);padding-top:16px}</style>
@@ -188,22 +240,25 @@ body.has-cart .toast{bottom:96px}
 <script>
 {
 const PAYPAL="binster1"; // PayPal.me username
-const TAX=0.08875, SHIP=10; // NYC sales tax rate, estimated shipping per gift
+const TAX=0.08875; // NYC sales tax. Clothing and shoes under $110 a piece (cl:1) aren't taxed.
+// Shipping each store charged to ZIP 11210 (checked Dec 11, 2026): free at or above "free", otherwise "fee".
+const SHIPS={Liv:{fee:0},evo:{free:50,fee:0},Oysho:{free:70,fee:0},On:{free:50,fee:0},Etsy:{fee:0},Oura:{fee:0},Alo:{fee:0},
+  Intimisa:{free:100,fee:10},Nike:{fee:8},Bellesa:{free:99,fee:10},TYMO:{fee:7.92}};
 const API="https://script.google.com/macros/s/AKfycby7C1Iq57Ko22AunA8N2nEnSkz4c0599_of5ID-7FLU-YovJ0L9D9opi9gf4PrkZQ8K/exec";
 const ITEMS=[
   {id:"bike",brand:"Liv",shop:"Liv",name:"Langma Advanced 0 road bike",detail:"Size XS · Camel Silk/Chrome",price:4500,g:"bike",url:"https://www.liv-cycling.com/us/langma-advanced-0-2026"},
   {id:"burton",brand:"Burton",shop:"evo",name:"Instigator PurePop Camber snowboard",detail:"145 cm · camber, soft flex",price:459.95,g:"board",url:"https://www.evo.com/products/252541-burton-instigator-purepop-camber-snowboard"},
-  {id:"oyshosuit",brand:"Oysho",shop:"Oysho",name:"Wool blend SKI flare jumpsuit",detail:"Size M · Pale mink, water-resistant",price:449,g:"flaresuit",url:"https://www.oysho.com/us/waterresistant-10k-fellex-wool-blend-ski-flare-stretch-jumpsuit-l36750626?colorId=771&pelement=246216966&categoryId=1010872128"},
-  {id:"cloudboom",brand:"On",shop:"On",name:"Cloudboom Volt running shoes",detail:"Women's 8.5 · Celeste | Isle (blue)",price:200,g:"shoe",url:"https://www.on.com/en-us/products/cloudboom-volt-w-3wf3074/womens/celeste-isle-shoes-3WF30745531"},
+  {id:"oyshosuit",cl:1,brand:"Oysho",shop:"Oysho",name:"Wool blend SKI flare jumpsuit",detail:"Size M · Pale mink, water-resistant",price:449,g:"flaresuit",url:"https://www.oysho.com/us/waterresistant-10k-fellex-wool-blend-ski-flare-stretch-jumpsuit-l36750626?colorId=771&pelement=246216966&categoryId=1010872128"},
+  {id:"cloudboom",cl:1,brand:"On",shop:"On",name:"Cloudboom Volt running shoes",detail:"Women's 8.5 · Celeste | Isle (blue)",price:200,g:"shoe",url:"https://www.on.com/en-us/products/cloudboom-volt-w-3wf3074/womens/celeste-isle-shoes-3WF30745531"},
   {id:"ring",brand:"Dani Barbe",shop:"Etsy",name:"Green ombre stacking ring",detail:"Size 6 · gold band (can't be resized)",price:136,g:"ring",url:"https://www.etsy.com/listing/745126367/ombre-ring-green-stacking-ring-unique?variation0=1209361248"},
   {id:"oura",brand:"Oura",shop:"Oura",name:"Oura Ring 5",detail:"Brushed Silver · size with Oura's sizing kit first",price:499,g:"smart",url:"https://ouraring.com/store/rings/oura-ring-5/brushed-silver"},
-  {id:"daphne",brand:"Intimisa",shop:"Intimisa",name:"Daphne's Hollow Out Set",detail:"Size S · blue",price:58.99,g:"set",url:"https://intimisa.com/collections/best-sellers/products/daphnes-hollow-out-set?variant=44136556069101"},
-  {id:"ellen",brand:"Intimisa",shop:"Intimisa",name:"Ellen's Lace Bodysuit",detail:"Size S · black",price:60.99,g:"body",url:"https://intimisa.com/collections/best-sellers/products/ellens-lace-bodysuit-1"},
-  {id:"nikebra",brand:"Nike",shop:"Nike",name:"Pro Sculpt sports bra",detail:"Size S · Black/Light Thistle/Sapphire (purple and lilac with a black band)",price:75,g:"bra",url:"https://www.nike.com/t/pro-sculpt-womens-medium-support-padded-short-sleeve-sports-bra-1Z3VBr0Y/IQ0366-010"},
-  {id:"alo-serenity",brand:"Alo",shop:"Alo",name:"Serenity set",detail:"Ivory",price:256,g:["coverup","widepant"],url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796",parts:[
+  {id:"daphne",cl:1,brand:"Intimisa",shop:"Intimisa",name:"Daphne's Hollow Out Set",detail:"Size S · blue",price:58.99,g:"set",url:"https://intimisa.com/collections/best-sellers/products/daphnes-hollow-out-set?variant=44136556069101"},
+  {id:"ellen",cl:1,brand:"Intimisa",shop:"Intimisa",name:"Ellen's Lace Bodysuit",detail:"Size S · black",price:60.99,g:"body",url:"https://intimisa.com/collections/best-sellers/products/ellens-lace-bodysuit-1"},
+  {id:"nikebra",cl:1,brand:"Nike",shop:"Nike",name:"Pro Sculpt sports bra",detail:"Size S · Black/Light Thistle/Sapphire (purple and lilac with a black band)",price:75,g:"bra",url:"https://www.nike.com/t/pro-sculpt-womens-medium-support-padded-short-sleeve-sports-bra-1Z3VBr0Y/IQ0366-010"},
+  {id:"alo-serenity",cl:1,brand:"Alo",shop:"Alo",name:"Serenity set",detail:"Ivory",price:256,g:["coverup","widepant"],url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796",parts:[
     {name:"Cropped Serenity Coverup",detail:"Size S",price:128,url:"https://www.aloyoga.com/products/w3875r-cropped-serenity-coverup-ivory?variant=43774113775796"},
     {name:"Serenity Wide Leg Sweatpant",detail:"Size M",price:128,url:"https://www.aloyoga.com/products/w54162r-serenity-wide-leg-sweatpant-ivory?variant=43774125670580"}]},
-  {id:"alo-heartthrob",brand:"Alo",shop:"Alo",name:"Airbrush Heart Throb set",detail:"Navy/White",price:222,g:["throbbra","legging"],url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463",parts:[
+  {id:"alo-heartthrob",cl:1,brand:"Alo",shop:"Alo",name:"Airbrush Heart Throb set",detail:"Navy/White",price:222,g:["throbbra","legging"],url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463",parts:[
     {name:"Airbrush Heart Throb Bra",detail:"Size S",price:88,url:"https://www.aloyoga.com/products/w9680r-airbrush-heart-throb-bra-navy-white?variant=50661965103463"},
     {name:"High-Waist Heart Throb Legging",detail:"Size M · 28\" inseam",price:134,url:"https://www.aloyoga.com/products/w51298r-airbrush-high-waist-heart-throb-legging-navy-white?variant=50661938921831"}]},
   {id:"airvibe",brand:"Bellesa",shop:"Bellesa",name:"AirVibe",detail:"One size",price:89,g:"pouch",url:"https://www.bboutique.co/sex-toys/womens-vibrators/clit-suction-vibrators/airvibe-4839003029613"},
@@ -239,7 +294,7 @@ const ownerKey=store("wl-owner")||"";
 let token=store("wl-token");
 if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");store("wl-token",token)}
 
-let isOwner=false,writable=!!API,busy=false,loaded=false;
+let isOwner=false,writable=!!API,busy=false,loaded=false,view=store("wl-view")==="gifts"?"gifts":"list";
 let claimMap={},received={},filter="all",lastFocus=null,payClicked=false;
 const picked=new Set();
 const prevSeen=+(store("wl-seen")||0);
@@ -269,24 +324,60 @@ function card(it,c){
     <div class="row">${row}</div></div></article></li>`;
 }
 
+function giftGroups(cm){
+  const m=new Map();
+  ITEMS.filter(it=>cm[it.id]).forEach(it=>{const c=cm[it.id],k=[who(c),c.at,c.paid].join("|");if(!m.has(k))m.set(k,{c,items:[]});m.get(k).items.push(it)});
+  return [...m.values()].sort((a,b)=>b.c.at-a.c.at);
+}
+function giftHTML(g){
+  const c=g.c,cm=claims(),isNew=c.at>prevSeen&&prevSeen>0;
+  const items=[...g.items].sort((a,b)=>!!received[a.id]-!!received[b.id]);
+  const spent=r2(g.items.reduce((a,it)=>a+(cm[it.id].spent||0),0)),left=r2(c.paid-spent),nb=g.items.filter(it=>received[it.id]).length;
+  const pct=c.paid?Math.min(100,spent/c.paid*100):0;
+  const tally=c.paid?`<div class="tally"><div class="meter${left<0?" over":""}"><i style="width:${pct.toFixed(1)}%"></i></div><p><span>Spent <b>${money(spent)}</b></span><span>${left<0?`<b class="over">${money(-left)}</b> over`:`<b>${money(left)}</b> left`}</span><span>${nb} of ${g.items.length} bought</span></p></div>`
+    :`<div class="tally"><p><span>Spent <b>${money(spent)}</b></span><span>${nb} of ${g.items.length} bought</span></p></div>`;
+  return `<article class="gift"><div class="gtop"><div><h3>From ${esc(who(c))}</h3><p class="gmeta">${c.at?day(c.at):""}${isNew?'<span class="new">New</span>':""}</p>${c.note?`<p class="quote">“${esc(c.note)}”</p>`:""}</div>
+    <div class="sent"><span>Sent on PayPal</span><b>${c.paid?money(c.paid):"Not recorded"}</b></div></div>${tally}
+    <ul class="grid ggrid">${items.map(it=>giftCard(it,cm[it.id],c)).join("")}</ul></article>`;
+}
+function giftCard(it,c,g){
+  const done=!!received[it.id],brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
+  const parts=it.parts?`<ul class="parts">${it.parts.map(p=>`<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span>${esc(p.detail)} · ${money(p.price)}</span></li>`).join("")}</ul>`:"";
+  return `<li><article class="card gcard${done?" done":""}" aria-label="${esc(it.name)}, money sent${done?", bought":""}">
+    <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+    <div class="tile${Array.isArray(it.g)?" duo":""}"><span class="tag">${done?"Bought":"Money sent"}</span>${Array.isArray(it.g)?it.g.map(k=>G[k]||"").join(""):(G[it.g]||G.pouch)}</div>
+    <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${parts}
+      <div class="grow"><span class="listed">Listed at ${money(it.price)}</span>
+        <label class="paid"><span>You paid</span><span class="amt">$<input type="text" inputmode="decimal" autocomplete="off" data-spent="${it.id}" value="${c.spent==null?"":c.spent.toFixed(2)}" placeholder="0.00" aria-label="What you paid for ${esc(it.name)}"></span></label>
+        <label class="tick"><input type="checkbox" data-bought="${it.id}"${done?" checked":""}><span>${done?"Bought":"Mark bought"}</span></label>
+        <button class="mini" type="button" data-clear="${it.id}">Clear claim</button></div></div></article></li>`;
+}
+
 function render(){
   const cm=claims();
-  const open=ITEMS.filter(it=>!received[it.id]&&(isOwner||!cm[it.id]||cm[it.id].mine));
+  const open=ITEMS.filter(it=>!cm[it.id]&&!received[it.id]);
   const shown=open.filter(it=>FILT[filter](it.price));
   $("grid").innerHTML=shown.length?shown.map(it=>card(it,cm[it.id])).join(""):'<li class="empty">Nothing in this range right now.</li>';
-  const nClaimed=open.filter(it=>cm[it.id]).length;
-  $("count").textContent=isOwner?`${open.length} piece${open.length===1?"":"s"} · ${nClaimed} claimed`:"";
+  $("count").textContent=isOwner?`${open.length} piece${open.length===1?"":"s"} still open`:"";
   const avail=new Set(open.filter(it=>!cm[it.id]).map(it=>it.id));
   for(const id of [...picked])if(!avail.has(id))picked.delete(id);
   const vis=shown.filter(it=>!cm[it.id]).map(it=>it.id);
   $("selrow").hidden=!(writable&&loaded&&vis.length);
   $("selall").textContent=vis.length&&vis.every(id=>picked.has(id))?"Clear selection":"Select all";
   updateCart();
-  $("recv").hidden=true;
+  $("gifts").hidden=true;
   if(isOwner){
-    const got=ITEMS.filter(it=>received[it.id]);
-    $("recv").hidden=!got.length;
-    $("rlist").innerHTML=got.map(it=>{const r=received[it.id];return `<li><b>${esc(it.name)}</b><span>from ${esc(String(r.from||"Anonymous").slice(0,60))} · ${day(Number(r.at)||Date.now())}</span><button class="mini" data-unrecv="${it.id}">Undo</button></li>`}).join("");
+    const gs=giftGroups(cm),n=gs.reduce((a,g)=>a+g.items.length,0),nb=gs.reduce((a,g)=>a+g.items.filter(it=>received[it.id]).length,0);
+    $("vtabs").hidden=false;
+    $("vt1").textContent=String(open.length);$("vt2").textContent=n?String(n):"";
+    document.querySelectorAll("#vtabs [data-view]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===view)));
+    document.body.classList.toggle("view-gifts",view==="gifts");
+    $("gifts").hidden=view!=="gifts";
+    if(!gs.length)$("glist").innerHTML='<p class="ghint">Nothing gifted yet. When someone pays for a piece, it moves here.</p>';
+    $("gsum").textContent=n?`${nb} of ${n} bought`:"";
+    const fa=document.activeElement,fid=fa&&fa.dataset?fa.dataset.spent:null,fval=fid?fa.value:"";
+    if(gs.length)$("glist").innerHTML=gs.map(giftHTML).join("");
+    if(fid){const el=$("glist").querySelector(`[data-spent="${fid}"]`);if(el){el.value=fval;el.focus()}}
     const fresh=Object.entries(cm).filter(([k,c])=>prevSeen>0&&c.at>prevSeen&&!received[k]).length;
     if(fresh)note(`<b>${fresh} new</b> gift${fresh===1?"":"s"} claimed since your last visit.`);
   }
@@ -297,15 +388,16 @@ let tt;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clear
 
 function clean(raw){
   const out={};const ids=new Set(ITEMS.map(i=>i.id));
-  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,paid:Number(c.paid)||0,from:String(c.from||"").slice(0,60)}}
+  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,paid:Number(c.paid)||0,spent:c.spent==null||c.spent===""?null:Number(c.spent),from:String(c.from||"").slice(0,60)}}
   return out;
 }
 async function load(){
-  if(!API)return;
+  if(!API||pend)return;
   try{
     const u=API+"?t="+encodeURIComponent(token)+(ownerKey?"&owner="+encodeURIComponent(ownerKey):"");
     const r=await fetch(u,{cache:"no-store"});const d=await r.json();
     if(!d||!d.ok)throw new Error("bad");
+    if(pend)return;
     claimMap=clean(d.claims);received=clean(d.received);isOwner=!!d.owner;
     if(!loaded){loaded=true;if(isOwner)store("wl-seen",String(Date.now()))}
     $("notice").hidden=true;render();
@@ -314,6 +406,11 @@ async function load(){
 async function send(body){
   const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,t:token,owner:ownerKey})});
   const d=await r.json();if(!d||!d.ok)throw new Error(d&&d.error||"failed");return d;
+}
+let oq=Promise.resolve(),pend=0;
+function oact(body,ok){
+  pend++;
+  oq=oq.then(()=>send(body)).then(()=>{if(ok)toast(ok)}).catch(()=>toast("That didn't save. Please try again.")).finally(()=>{if(--pend===0)load()});
 }
 async function act(body,ok){
   if(busy)return;busy=true;
@@ -325,7 +422,11 @@ async function act(body,ok){
 const r2=n=>Math.round(n*100)/100;
 function totals(ids){
   const its=ITEMS.filter(i=>ids.includes(i.id));
-  const sub=r2(its.reduce((a,i)=>a+i.price,0)),tax=r2(sub*TAX),ship=r2(SHIP*its.length);
+  const sub=r2(its.reduce((a,i)=>a+i.price,0));
+  const taxable=its.reduce((a,i)=>a+(i.parts||[i]).reduce((b,p)=>b+(i.cl&&p.price<110?0:p.price),0),0);
+  const tax=r2(taxable*TAX),byShop={};
+  its.forEach(i=>{byShop[i.shop]=(byShop[i.shop]||0)+i.price});
+  const ship=r2(Object.entries(byShop).reduce((a,[k,v])=>{const r=SHIPS[k]||{fee:10};return a+(r.free!=null&&v>=r.free?0:r.fee)},0));
   return {its,sub,tax,ship,total:r2(sub+tax+ship)};
 }
 function updateCart(){
@@ -369,6 +470,25 @@ document.body.addEventListener("click",e=>{
   else if(d.unrecv)act({action:"unrecv",item:d.unrecv},"Back on your list.");
   else if(d.clear)act({action:"clear",item:d.clear},"Claim cleared.");
 });
+$("vtabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-view]");if(!b)return;
+  view=b.dataset.view;store("wl-view",view);picked.clear();render();
+});
+$("glist").addEventListener("change",e=>{
+  const t=e.target;if(!API)return;
+  if(t.dataset.bought){
+    const id=t.dataset.bought,on=t.checked;
+    if(on)received[id]={at:Date.now(),from:""};else delete received[id];
+    render();oact({action:on?"recv":"unrecv",item:id},on?"Checked off as bought.":"Unchecked.");
+  }else if(t.dataset.spent){
+    const id=t.dataset.spent,raw=t.value.replace(/[$,\s]/g,""),c=claimMap[id];if(!c)return;
+    const v=raw===""?null:Math.round(parseFloat(raw)*100)/100;
+    if(v!==null&&!(v>=0&&v<100000)){toast("Type the amount as a number, like 96.90.");t.value=c.spent==null?"":c.spent.toFixed(2);return}
+    if(v===c.spent)return;
+    c.spent=v;t.value=v==null?"":v.toFixed(2);render();oact({action:"spent",item:id,amount:v===null?"":v},"Saved.");
+  }
+});
+$("glist").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.spent)e.target.blur()});
 $("anon").addEventListener("change",e=>{$("nm").disabled=e.target.checked});
 $("cancel").addEventListener("click",closeForm);
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeForm()});
