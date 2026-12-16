@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 21%22%3E%3Cpath d=%22M12 20C5.2 14.6 1 11 1 6.6 1 3.4 3.5 1 6.6 1 8.8 1 10.8 2.2 12 4 13.2 2.2 15.2 1 17.4 1 20.5 1 23 3.4 23 6.6 23 11 18.8 14.6 12 20Z%22 fill=%22%23f2c9cf%22/%3E%3C/svg%3E">
-<title>Daisy's Wish List</title>
+<title>Bina's Desires</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -39,6 +39,9 @@ a{color:inherit}button{font:inherit;color:inherit}
 .heart{width:1.15em;height:1em;vertical-align:-.15em;margin-left:2px;fill:var(--tile);stroke:light-dark(#e2c2bc,#4a3a3d);stroke-width:1.2}
 .notice{background:var(--tile);padding:12px 16px;font-size:15px;margin:6px 0 0;max-width:720px}
 .notice b{font-weight:500;color:var(--acc)}
+.nlink{all:unset;display:block;cursor:pointer;width:100%}
+.nlink u{text-underline-offset:3px;color:var(--ink);white-space:nowrap}
+.nlink:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;font-size:15px}
@@ -47,8 +50,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 .selrow{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
 .selrow[hidden]{display:none}
 </style>
-<h1>Daisy's Wish List</h1>
-<p>A curated list of things I'd buy myself if I had less self-control. Please be my bad influence, and make sure to mark purchased when you're done so that I know who to hug <svg class="heart" viewBox="0 0 24 21" role="img" aria-label="heart"><path d="M12 20 C5.2 14.6 1 11 1 6.6 C1 3.4 3.5 1 6.6 1 C8.8 1 10.8 2.2 12 4 C13.2 2.2 15.2 1 17.4 1 C20.5 1 23 3.4 23 6.6 C23 11 18.8 14.6 12 20 Z"/></svg></p>
+<h1>Bina's Desires</h1>
+<p>Everything I want but can't justify buying for myself. Please be my bad influence, and make sure to mark purchased when you're done so that I can thank you excitedly <svg class="heart" viewBox="0 0 24 21" role="img" aria-label="heart"><path d="M12 20 C5.2 14.6 1 11 1 6.6 C1 3.4 3.5 1 6.6 1 C8.8 1 10.8 2.2 12 4 C13.2 2.2 15.2 1 17.4 1 C20.5 1 23 3.4 23 6.6 C23 11 18.8 14.6 12 20 Z"/></svg></p>
 <p class="notice" id="notice" hidden></p>
 <div class="vtabs" id="vtabs" hidden role="tablist" aria-label="Your views">
 <style>
@@ -63,7 +66,7 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
 </div>
 <section class="gifts" id="gifts" hidden aria-labelledby="gtitle">
 <style>
-/* Owner only: gifts friends paid for. Daisy orders each piece, logs what she paid, and ticks it off. */
+/* Owner only: gifts friends paid for. Bina orders each piece, logs what she paid, and ticks it off. */
 .gifts{padding-top:18px}
 .ghead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
 .gifts h2{font-size:34px;line-height:1.1}
@@ -85,6 +88,25 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
 .tally b{font-weight:500;font-variant-numeric:tabular-nums}
 .tally .over{color:var(--acc)}
 .ggrid{padding:12px 0 8px}
+.ghist{list-style:none;margin:0;padding:0}
+.ghist li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ghist .hd{color:var(--mut);font-size:14px}
+.ghist b{font-weight:500}
+.ghist .hp{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.ghist .hq{display:block;font:italic 17px/1.3 "Cormorant Garamond",Georgia,serif;margin-top:4px}
+.ghist .ha{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gfrom{font-size:12px;color:var(--mut);margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.gcard .tile{aspect-ratio:16/10}
+.gcard.isnew{outline:2px solid var(--acc);outline-offset:-2px}
+.flash{animation:flash 2s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 6px light-dark(#e8c7cf,#5a2a36)}100%{box-shadow:0 0 0 0 transparent}}
+.gbought{margin-top:22px;border-top:1px solid var(--line)}
+.gbought summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px;font:500 15px Jost,sans-serif}
+.gbought summary::-webkit-details-marker{display:none}
+.gbought summary>span:first-child::before{content:"+";display:inline-block;width:18px;color:var(--mut)}
+.gbought[open] summary>span:first-child::before{content:"−"}
+.gbought summary small{color:var(--mut);font-size:13px;margin-left:6px}
+.gb-sum{color:var(--mut);font-size:14px;font-weight:400}
 .money{background:var(--tile);padding:16px 16px 14px}
 .meq{display:grid;max-width:560px;margin:0}
 .meq div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;margin:0}
@@ -133,6 +155,7 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
 .grow .mini{position:relative;z-index:2;min-height:30px;font-size:13px;color:var(--mut);justify-self:start}
 @media(max-width:600px){
 .gifts h2{font-size:28px}.gtop h3{font-size:22px}.sent b{font-size:24px}
+.ghist li{grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
 .money{padding:14px 12px 12px}
 .meq dd{font-size:22px}.meq .key dd{font-size:26px}
 .plan{padding:2px 12px}.plan p{font-size:14px}
@@ -252,11 +275,11 @@ body.has-cart .toast{bottom:96px}
 <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="dtitle" novalidate>
   <h2 id="dtitle">Your gifts</h2>
   <ul class="lines" id="lines"></ul>
-  <p class="hint">Includes estimated NYC sales tax and shipping, so Daisy can order everything to her door.</p>
+  <p class="hint">Includes estimated NYC sales tax and shipping, so Bina can order everything to her door.</p>
   <label>Your name<input type="text" id="nm" autocomplete="name" maxlength="60"></label>
   <label class="chk"><input type="checkbox" id="anon"> Stay anonymous</label>
-  <p class="hint">Daisy will see "Anonymous" instead of your name.</p>
-  <label>A note for Daisy (optional)<textarea id="nt" rows="3" maxlength="280"></textarea></label>
+  <p class="hint">Bina will see "Anonymous" instead of your name.</p>
+  <label>A note for Bina (optional)<textarea id="nt" rows="3" maxlength="280"></textarea></label>
   <a class="btn paybtn" id="paylink" href="#" target="_blank" rel="noopener">Pay with PayPal</a>
   <p class="hint" id="payhint">After you pay, come back here and tap I've paid.</p>
   <p class="err" id="ferr" hidden></p>
@@ -274,7 +297,7 @@ body.has-cart .toast{bottom:96px}
 const PAYPAL="binster1"; // PayPal.me username
 // tx and sh: the NYC tax and the shipping to ZIP 11210 for each piece, read off each store's cart on Dec 11, 2026.
 // Tax is 8.875%, except clothing and shoes under $110 a piece (cl:1), which aren't taxed. sh:null = the store only shows
-// shipping after a full address. Guests pay the full cost, so Daisy never pays extra.
+// shipping after a full address. Guests pay the full cost, so Bina never pays extra.
 const full=it=>Math.round((it.price+(it.tx||0)+(it.sh||0))*100)/100;
 const costNote=it=>`${money(it.price)}${it.tx?` + ${money(it.tx)} tax`:" · no tax"} · ${it.shn?esc(it.shn):it.sh==null?"shipping at checkout":it.sh?`${money(it.sh)} shipping`:"free shipping"}`;
 const API="https://script.google.com/macros/s/AKfycby7C1Iq57Ko22AunA8N2nEnSkz4c0599_of5ID-7FLU-YovJ0L9D9opi9gf4PrkZQ8K/exec";
@@ -331,7 +354,7 @@ const ownerKey=store("wl-owner")||"";
 let token=store("wl-token");
 if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");store("wl-token",token)}
 
-let isOwner=false,writable=!!API,busy=false,loaded=false,view=store("wl-view")==="gifts"?"gifts":"list";
+let isOwner=false,writable=!!API,busy=false,loaded=false,view=store("wl-view")==="gifts"?"gifts":"list",boughtOpen=store("wl-bought")==="1";
 let claimMap={},received={},filter="all",lastFocus=null,payClicked=false;
 const picked=new Set();
 const prevSeen=+(store("wl-seen")||0);
@@ -366,26 +389,28 @@ function giftGroups(cm){
   ITEMS.filter(it=>cm[it.id]).forEach(it=>{const c=cm[it.id],k=[who(c),c.at,c.paid].join("|");if(!m.has(k))m.set(k,{c,items:[]});m.get(k).items.push(it)});
   return [...m.values()].sort((a,b)=>b.c.at-a.c.at);
 }
-function giftHTML(g){
-  const c=g.c,cm=claims(),isNew=c.at>prevSeen&&prevSeen>0;
-  const toBuy=g.items.filter(it=>!received[it.id]),bought=g.items.filter(it=>received[it.id]);
-  const spent=r2(g.items.reduce((a,it)=>a+(cm[it.id].spent||0),0));
-  const pending=toBuy.filter(it=>cm[it.id].spent==null),still=r2(pending.reduce((a,it)=>a+full(it),0));
-  const left=r2(c.paid-spent),extra=r2(left-still),pct=c.paid?Math.min(100,spent/c.paid*100):0;
-  const money_=c.paid?`<div class="money">
+function giftsHTML(gs){
+  const cm=claims(),all=gs.flatMap(g=>g.items.map(it=>({it,g})));
+  const toBuy=all.filter(x=>!received[x.it.id]),bought=all.filter(x=>received[x.it.id]);
+  const sent=r2(gs.reduce((a,g)=>a+(g.c.paid||0),0));
+  const spent=r2(all.reduce((a,x)=>a+(cm[x.it.id].spent||0),0));
+  const pending=toBuy.filter(x=>cm[x.it.id].spent==null),still=r2(pending.reduce((a,x)=>a+full(x.it),0));
+  const left=r2(sent-spent),extra=r2(left-still),pct=sent?Math.min(100,spent/sent*100):0;
+  const money_=`<div class="money">
       <dl class="meq">
-        <div><dt>Sent on PayPal</dt><dd>${money(c.paid)}</dd></div>
-        <div><dt><span class="sw ms"></span><span>Spent <small>${bought.length} of ${g.items.length} bought</small></span></dt><dd>− ${money(spent)}</dd></div>
+        <div><dt>Sent on PayPal</dt><dd>${money(sent)}</dd></div>
+        <div><dt><span class="sw ms"></span><span>Spent <small>${bought.length} of ${all.length} bought</small></span></dt><dd>− ${money(spent)}</dd></div>
         <div class="key${left<0?" neg":""}"><dt><span class="sw ml"></span>${left<0?"Over":"Left"}</dt><dd>${money(Math.abs(left))}</dd></div>
       </dl>
-      <div class="mbar${left<0?" over":""}" role="img" aria-label="${money(spent)} of ${money(c.paid)} spent, ${money(left)} left"><i class="ms" style="width:${pct.toFixed(2)}%"></i></div></div>
+      <div class="mbar${left<0?" over":""}" role="img" aria-label="${money(spent)} of ${money(sent)} spent, ${money(left)} left"><i class="ms" style="width:${pct.toFixed(2)}%"></i></div></div>
     <div class="plan">${pending.length?`<p><span>Still to order <small>${pending.length} piece${pending.length===1?"":"s"} at full cost</small></span><span>${money(still)}</span></p>
-      <p class="${extra<0?"neg":""}"><b>${extra<0?"Short after that":"Extra after that"}</b><b>${money(Math.abs(extra))}</b></p>`:`<p><span>Still to order</span><span>Nothing left</span></p>`}</div>`
-    :`<div class="money"><dl class="meq"><div><dt><span>Spent <small>${bought.length} of ${g.items.length} bought</small></span></dt><dd>${money(spent)}</dd></div></dl></div>`;
-  return `<article class="gift"><div class="gtop"><div><h3>From ${esc(who(c))}</h3><p class="gmeta">${c.at?day(c.at):""}${isNew?'<span class="new">New</span>':""}</p>${c.note?`<p class="quote">“${esc(c.note)}”</p>`:""}</div>
-    </div>${money_}
-    ${toBuy.length?`<h4 class="gsub">To order <small>${toBuy.length}</small></h4><ul class="grid ggrid">${toBuy.map(it=>giftCard(it,cm[it.id],c)).join("")}</ul>`:""}
-    ${bought.length?`<h4 class="gsub">Bought <small>${bought.length}</small></h4><ul class="grid ggrid">${bought.map(it=>giftCard(it,cm[it.id],c)).join("")}</ul>`:""}</article>`;
+      <p class="${extra<0?"neg":""}"><b>${extra<0?"Short after that":"Extra after that"}</b><b>${money(Math.abs(extra))}</b></p>`:`<p><span>Still to order</span><span>Nothing left</span></p>`}</div>`;
+  const hist=`<h4 class="gsub">Gift history</h4><ul class="ghist">${gs.map(g=>{const c=g.c,isNew=c.at>prevSeen&&prevSeen>0;
+      return `<li><span class="hd">${c.at?day(c.at):""}</span><div><b>${esc(who(c))}</b>${isNew?' <span class="new">New</span>':""}<span class="hp">${g.items.length} piece${g.items.length===1?"":"s"}</span>${c.note?`<span class="hq">“${esc(c.note)}”</span>`:""}</div><span class="ha">${c.paid?money(c.paid):""}</span></li>`}).join("")}</ul>`;
+  const cards=xs=>xs.map(x=>giftCard(x.it,cm[x.it.id],x.g.c)).join("");
+  return `${money_}${hist}
+    ${toBuy.length?`<h4 class="gsub">To order <small>${toBuy.length}</small></h4><ul class="grid ggrid">${cards(toBuy)}</ul>`:""}
+    ${bought.length?`<details class="gbought" id="gbought"${boughtOpen?" open":""}><summary><span>Bought <small>${bought.length}</small></span><span class="gb-sum">${money(spent)} spent</span></summary><ul class="grid ggrid">${cards(bought)}</ul></details>`:""}`;
 }
 function diffNote(d){
   d=r2(d);
@@ -393,12 +418,12 @@ function diffNote(d){
   return d>0?`<p class="diff up">${money(d)} more than the full cost.</p>`:`<p class="diff">${money(-d)} less than the full cost.</p>`;
 }
 function giftCard(it,c,g){
-  const done=!!received[it.id],brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
+  const isNew=g&&g.at>prevSeen&&prevSeen>0,done=!!received[it.id],brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
   const parts=it.parts?`<ul class="parts">${it.parts.map(p=>`<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span>${esc(p.detail)} · ${money(p.price)}</span></li>`).join("")}</ul>`:"";
-  return `<li><article class="card gcard${done?" done":""}" aria-label="${esc(it.name)}, money sent${done?", bought":""}">
+  return `<li><article class="card gcard${done?" done":""}${isNew&&!done?" isnew":""}" aria-label="${esc(it.name)}, money sent${done?", bought":""}">
     <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
     <div class="tile${Array.isArray(it.g)?" duo":""}"><span class="tag">${done?"Bought":"Money sent"}</span>${Array.isArray(it.g)?it.g.map(k=>G[k]||"").join(""):(G[it.g]||G.pouch)}</div>
-    <div class="body"><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${parts}
+    <div class="body"><p class="gfrom">From ${esc(who(g||{}))}${g&&g.at?" · "+day(g.at):""}${isNew&&!done?' <span class="new">New</span>':""}</p><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${parts}
       <div class="grow"><p class="listed"><b>Full cost ${money(full(it))}</b><span>${costNote(it)}</span></p>
         <label class="paid"><span>You paid</span><span class="amt">$<input type="text" inputmode="decimal" autocomplete="off" data-spent="${it.id}" value="${c.spent==null?"":c.spent.toFixed(2)}" placeholder="0.00" aria-label="What you paid for ${esc(it.name)}"></span></label>${c.spent==null?"":diffNote(c.spent-full(it))}
         <label class="tick"><input type="checkbox" data-bought="${it.id}"${done?" checked":""}><span>${done?"Bought":"Mark bought"}</span></label>
@@ -428,10 +453,10 @@ function render(){
     if(!gs.length)$("glist").innerHTML='<p class="ghint">Nothing gifted yet. When someone pays for a piece, it moves here.</p>';
     $("gsum").textContent=n?`${nb} of ${n} bought`:"";
     const fa=document.activeElement,fid=fa&&fa.dataset?fa.dataset.spent:null,fval=fid?fa.value:"";
-    if(gs.length)$("glist").innerHTML=gs.map(giftHTML).join("");
+    if(gs.length)$("glist").innerHTML=giftsHTML(gs);
     if(fid){const el=$("glist").querySelector(`[data-spent="${fid}"]`);if(el){el.value=fval;el.focus()}}
     const fresh=Object.entries(cm).filter(([k,c])=>prevSeen>0&&c.at>prevSeen&&!received[k]).length;
-    if(fresh)note(`<b>${fresh} new</b> gift${fresh===1?"":"s"} claimed since your last visit.`);
+    if(fresh)note(`<button type="button" class="nlink" data-gonew><b>${fresh} new</b> gift${fresh===1?"":"s"} claimed since your last visit. <u>See ${fresh===1?"it":"them"}</u></button>`);
   }
 }
 
@@ -485,10 +510,10 @@ function openForm(){
   const ids=[...picked];if(!ids.length)return;
   const t=totals(ids);lastFocus=document.activeElement;payClicked=false;
   $("lines").innerHTML=t.its.map(i=>`<li><span>${esc(i.name)}<br><span class="sub">${esc(i.parts?i.parts.map(p=>p.name+", "+p.detail).join(" + "):i.detail)}<br>${costNote(i)}</span></span><span>${money(full(i))}</span></li>`).join("")+
-    `<li class="sub"><span>Each price includes NYC tax and shipping to Daisy.</span><span></span></li><li class="tot"><span>Total</span><span>${money(t.total)}</span></li>`;
+    `<li class="sub"><span>Each price includes NYC tax and shipping to Bina.</span><span></span></li><li class="tot"><span>Total</span><span>${money(t.total)}</span></li>`;
   const pl=$("paylink");
   if(PAYPAL){pl.href=`https://paypal.me/${encodeURIComponent(PAYPAL)}/${t.total.toFixed(2)}USD`;pl.textContent=`Pay ${money(t.total)} with PayPal`;$("payhint").textContent="After you pay, come back here and tap I've paid."}
-  else{pl.removeAttribute("href");pl.textContent="PayPal link coming soon";$("payhint").textContent="Daisy is still connecting PayPal. Check back soon."}
+  else{pl.removeAttribute("href");pl.textContent="PayPal link coming soon";$("payhint").textContent="Bina is still connecting PayPal. Check back soon."}
   $("nm").value=store("wl-name")||"";$("anon").checked=false;$("nm").disabled=false;$("nt").value="";$("ferr").hidden=true;
   $("dlg").hidden=false;$("nm").focus();
 }
@@ -520,6 +545,13 @@ document.body.addEventListener("click",e=>{
 $("vtabs").addEventListener("click",e=>{
   const b=e.target.closest("[data-view]");if(!b)return;
   view=b.dataset.view;store("wl-view",view);picked.clear();render();
+});
+$("glist").addEventListener("toggle",e=>{if(e.target.id==="gbought"){boughtOpen=e.target.open;store("wl-bought",boughtOpen?"1":"0")}},true);
+$("notice").addEventListener("click",e=>{
+  if(!e.target.closest("[data-gonew]"))return;
+  view="gifts";store("wl-view",view);picked.clear();render();
+  const first=$("glist").querySelector(".gcard.isnew")||$("glist").querySelector(".ghist");
+  if(first){first.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});first.classList.add("flash");setTimeout(()=>first.classList.remove("flash"),2200)}
 });
 $("glist").addEventListener("change",e=>{
   const t=e.target;if(!API)return;
@@ -553,7 +585,7 @@ $("form").addEventListener("submit",e=>{
   const total=totals(ids).total;
   closeForm();
   ids.forEach(id=>{claimMap[id]={name:anon?"":name,anon,note:nt,at:Date.now(),mine:true}});picked.clear();render();
-  act({action:"claimMany",items:ids,labels:Object.fromEntries(ids.map(id=>[id,(ITEMS.find(i=>i.id===id)||{}).name||id])),name:anon?"":name,anon,note:nt,total},"Thank you! Daisy just got a ping.");
+  act({action:"claimMany",items:ids,labels:Object.fromEntries(ids.map(id=>[id,(ITEMS.find(i=>i.id===id)||{}).name||id])),name:anon?"":name,anon,note:nt,total},"Thank you! Bina just got a ping.");
 });
 
 render();
