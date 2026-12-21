@@ -59,11 +59,28 @@ a{color:inherit}button{font:inherit;color:inherit}
 .vtabs button{min-height:48px;padding:0 16px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font:500 16px Jost,sans-serif;cursor:pointer;margin-bottom:-1px}
 .vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .vtabs small{font-size:13px;color:var(--mut);margin-left:4px}
-body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main{display:none}
-@media(max-width:600px){.vtabs button{flex:1;padding:0 8px;font-size:15px}}
+body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main,body.view-shops .bar,body.view-shops .selrow,body.view-shops main{display:none}
+@media(max-width:600px){.vtabs button{flex:1;padding:0 4px;font-size:14px}.vtabs small{font-size:12px;margin-left:3px}}
 </style>
-<button type="button" role="tab" data-view="list" aria-selected="true">Wish list<small id="vt1"></small></button><button type="button" role="tab" data-view="gifts" aria-selected="false">Gifted to you<small id="vt2"></small></button>
+<button type="button" role="tab" data-view="list" aria-selected="true">Wish list<small id="vt1"></small></button><button type="button" role="tab" data-view="gifts" aria-selected="false">Gifted to you<small id="vt2"></small></button><button type="button" role="tab" data-view="shops" aria-selected="false">My shops</button>
 </div>
+<section class="shops" id="shops" hidden aria-labelledby="stitle">
+<style>
+/* Owner only: the stores Bina likes to shop on. A plain list, one row per shop. */
+.shops{padding-top:18px;padding-bottom:40px}
+.shops h2{font-size:34px;line-height:1.1}
+.shoplist{list-style:none;margin:14px 0 0;padding:0;max-width:720px;border-bottom:1px solid var(--line)}
+.shoplist a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
+.shoplist a:hover .sn{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.sn{font:500 26px/1.1 "Cormorant Garamond",Georgia,serif}
+.sd{display:block;font:14px/1.4 Jost,sans-serif;color:var(--mut);margin-top:2px}
+.sa{flex:none;width:20px;height:20px;color:var(--mut)}
+@media(max-width:600px){.shops h2{font-size:28px}.sn{font-size:22px}.sd{font-size:13px}}
+</style>
+<h2 id="stitle">My shops</h2>
+<p class="ghint">Only you can see this.</p>
+<ul class="shoplist" id="shoplist"></ul>
+</section>
 <section class="gifts" id="gifts" hidden aria-labelledby="gtitle">
 <style>
 /* Owner only: gifts friends paid for. Bina orders each piece, logs what she paid, and ticks it off. */
@@ -300,6 +317,14 @@ const PAYPAL="binster1"; // PayPal.me username
 // shipping after a full address. Guests pay the full cost, so Bina never pays extra.
 const full=it=>Math.round((it.price+(it.tx||0)+(it.sh||0))*100)/100;
 const costNote=it=>`${money(it.price)}${it.tx?` + ${money(it.tx)} tax`:" · no tax"} · ${it.shn?esc(it.shn):it.sh==null?"shipping at checkout":it.sh?`${money(it.sh)} shipping`:"free shipping"}`;
+// Owner-only "My shops" tab: [name, link, address shown under the name]
+const SHOPS=[
+  ["For Love & Lemons","https://forloveandlemons.com/","forloveandlemons.com"],
+  ["Nike","https://www.nike.com/","nike.com"],
+  ["Nordstrom","https://www.nordstrom.com/","nordstrom.com"],
+  ["Lululemon","https://shop.lululemon.com/","shop.lululemon.com"],
+  ["Alo","https://www.aloyoga.com/","aloyoga.com"]
+];
 const API="https://script.google.com/macros/s/AKfycby7C1Iq57Ko22AunA8N2nEnSkz4c0599_of5ID-7FLU-YovJ0L9D9opi9gf4PrkZQ8K/exec";
 const ITEMS=[
   {id:"bike",tx:399.38,sh:0,brand:"Liv",shop:"Liv",name:"Langma Advanced 0 road bike",detail:"Size XS · Camel Silk/Chrome",price:4500,g:"bike",url:"https://www.liv-cycling.com/us/langma-advanced-0-2026"},
@@ -368,7 +393,7 @@ const ownerKey=store("wl-owner")||"";
 let token=store("wl-token");
 if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");store("wl-token",token)}
 
-let isOwner=false,writable=!!API,busy=false,loaded=false,view=store("wl-view")==="gifts"?"gifts":"list",boughtOpen=store("wl-bought")==="1";
+let isOwner=false,writable=!!API,busy=false,loaded=false,view=["gifts","shops"].includes(store("wl-view"))?store("wl-view"):"list",boughtOpen=store("wl-bought")==="1";
 let claimMap={},received={},filter="all",lastFocus=null,payClicked=false;
 const picked=new Set();
 const prevSeen=+(store("wl-seen")||0);
@@ -456,8 +481,11 @@ function render(){
   $("selrow").hidden=!(writable&&loaded&&vis.length);
   $("selall").textContent=vis.length&&vis.every(id=>picked.has(id))?"Clear selection":"Select all";
   updateCart();
-  $("gifts").hidden=true;
+  $("gifts").hidden=true;$("shops").hidden=true;
   if(isOwner){
+    document.body.classList.toggle("view-shops",view==="shops");
+    $("shops").hidden=view!=="shops";
+    if(!$("shoplist").children.length)$("shoplist").innerHTML=SHOPS.map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener"><span><span class="sn">${esc(n)}</span><span class="sd">${esc(d)}</span></span><svg class="sa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>`).join("");
     const gs=giftGroups(cm),n=gs.reduce((a,g)=>a+g.items.length,0),nb=gs.reduce((a,g)=>a+g.items.filter(it=>received[it.id]).length,0);
     $("vtabs").hidden=false;
     $("vt1").textContent=String(open.length);$("vt2").textContent=n?String(n):"";
