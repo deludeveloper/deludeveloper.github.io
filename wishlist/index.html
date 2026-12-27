@@ -170,6 +170,9 @@ body.view-gifts .bar,body.view-gifts .selrow,body.view-gifts main,body.view-shop
 .gcard.done .tick{background:var(--ink);color:var(--bg)}
 .gcard.done .tick input{border-color:var(--bg)}
 .grow .mini{position:relative;z-index:2;min-height:30px;font-size:13px;color:var(--mut);justify-self:start}
+.mrow{display:flex;flex-wrap:wrap;column-gap:14px;justify-self:start}.mrow .mini{white-space:nowrap}
+.gcard.skip .tag{background:var(--mut)}
+.gcard.skip .listed b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--mut)}
 @media(max-width:600px){
 .gifts h2{font-size:28px}.gtop h3{font-size:22px}.sent b{font-size:24px}
 .ghist li{grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
@@ -432,15 +435,16 @@ function giftGroups(cm){
 }
 function giftsHTML(gs){
   const cm=claims(),all=gs.flatMap(g=>g.items.map(it=>({it,g})));
-  const toBuy=all.filter(x=>!received[x.it.id]),bought=all.filter(x=>received[x.it.id]);
+  const skipped=all.filter(x=>cm[x.it.id].skip),live=all.filter(x=>!cm[x.it.id].skip);
+  const toBuy=live.filter(x=>!received[x.it.id]),bought=live.filter(x=>received[x.it.id]);
   const sent=r2(gs.reduce((a,g)=>a+(g.c.paid||0),0));
-  const spent=r2(all.reduce((a,x)=>a+(cm[x.it.id].spent||0),0));
+  const spent=r2(live.reduce((a,x)=>a+(cm[x.it.id].spent||0),0));
   const pending=toBuy.filter(x=>cm[x.it.id].spent==null),still=r2(pending.reduce((a,x)=>a+full(x.it),0));
   const left=r2(sent-spent),extra=r2(left-still),pct=sent?Math.min(100,spent/sent*100):0;
   const money_=`<div class="money">
       <dl class="meq">
         <div><dt>Sent on PayPal</dt><dd>${money(sent)}</dd></div>
-        <div><dt><span class="sw ms"></span><span>Spent <small>${bought.length} of ${all.length} bought</small></span></dt><dd>− ${money(spent)}</dd></div>
+        <div><dt><span class="sw ms"></span><span>Spent <small>${bought.length} of ${live.length} bought</small></span></dt><dd>− ${money(spent)}</dd></div>
         <div class="key${left<0?" neg":""}"><dt><span class="sw ml"></span>${left<0?"Over":"Left"}</dt><dd>${money(Math.abs(left))}</dd></div>
       </dl>
       <div class="mbar${left<0?" over":""}" role="img" aria-label="${money(spent)} of ${money(sent)} spent, ${money(left)} left"><i class="ms" style="width:${pct.toFixed(2)}%"></i></div></div>
@@ -451,7 +455,7 @@ function giftsHTML(gs){
   const cards=xs=>xs.map(x=>giftCard(x.it,cm[x.it.id],x.g.c)).join("");
   return `${money_}${hist}
     ${toBuy.length?`<h4 class="gsub">To order <small>${toBuy.length}</small></h4><ul class="grid ggrid">${cards(toBuy)}</ul>`:""}
-    ${bought.length?`<details class="gbought" id="gbought"${boughtOpen?" open":""}><summary><span>Bought <small>${bought.length}</small></span><span class="gb-sum">${money(spent)} spent</span></summary><ul class="grid ggrid">${cards(bought)}</ul></details>`:""}`;
+    ${bought.length||skipped.length?`<details class="gbought" id="gbought"${boughtOpen?" open":""}><summary><span>Bought <small>${bought.length}</small></span><span class="gb-sum">${money(spent)} spent${skipped.length?` · ${skipped.length} not buying`:""}</span></summary><ul class="grid ggrid">${cards(bought)}${cards(skipped)}</ul></details>`:""}`;
 }
 function diffNote(d){
   d=r2(d);
@@ -459,16 +463,17 @@ function diffNote(d){
   return d>0?`<p class="diff up">${money(d)} more than the full cost.</p>`:`<p class="diff">${money(-d)} less than the full cost.</p>`;
 }
 function giftCard(it,c,g){
-  const isNew=g&&g.at>prevSeen&&prevSeen>0,done=!!received[it.id],brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
+  const skip=!!c.skip,isNew=g&&g.at>prevSeen&&prevSeen>0,done=skip||!!received[it.id],brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
   const parts=it.parts?`<ul class="parts">${it.parts.map(p=>`<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span>${esc(p.detail)} · ${money(p.price)}</span></li>`).join("")}</ul>`:"";
-  return `<li><article class="card gcard${done?" done":""}${isNew&&!done?" isnew":""}" aria-label="${esc(it.name)}, money sent${done?", bought":""}">
+  return `<li><article class="card gcard${done?" done":""}${skip?" skip":""}${isNew&&!done?" isnew":""}" aria-label="${esc(it.name)}, money sent${skip?", not buying":done?", bought":""}">
     <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
-    <div class="tile${Array.isArray(it.g)?" duo":""}"><span class="tag">${done?"Bought":"Money sent"}</span>${Array.isArray(it.g)?it.g.map(k=>G[k]||"").join(""):(G[it.g]||G.pouch)}</div>
+    <div class="tile${Array.isArray(it.g)?" duo":""}"><span class="tag">${skip?"Not buying":done?"Bought":"Money sent"}</span>${Array.isArray(it.g)?it.g.map(k=>G[k]||"").join(""):(G[it.g]||G.pouch)}</div>
     <div class="body"><p class="gfrom">From ${esc(who(g||{}))}${g&&g.at?" · "+day(g.at):""}${isNew&&!done?' <span class="new">New</span>':""}</p><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>${parts}
-      <div class="grow"><p class="listed"><b>Full cost ${money(full(it))}</b><span>${costNote(it)}</span></p>
+      ${skip?`<div class="grow"><p class="listed"><b>Full cost ${money(full(it))}</b><span>Not buying it. This money went back into your pot.</span></p>
+        <button class="mini" type="button" data-skip="${it.id}" data-on="0">Undo, I'm buying it</button></div></div></article></li>`:`<div class="grow"><p class="listed"><b>Full cost ${money(full(it))}</b><span>${costNote(it)}</span></p>
         <label class="paid"><span>You paid</span><span class="amt">$<input type="text" inputmode="decimal" autocomplete="off" data-spent="${it.id}" value="${c.spent==null?"":c.spent.toFixed(2)}" placeholder="0.00" aria-label="What you paid for ${esc(it.name)}"></span></label>${c.spent==null?"":diffNote(c.spent-full(it))}
         <label class="tick"><input type="checkbox" data-bought="${it.id}"${done?" checked":""}><span>${done?"Bought":"Mark bought"}</span></label>
-        <button class="mini" type="button" data-clear="${it.id}">Clear claim</button></div></div></article></li>`;
+        <div class="mrow"><button class="mini" type="button" data-skip="${it.id}" data-on="1">Not buying</button><button class="mini" type="button" data-clear="${it.id}">Clear claim</button></div></div></div></article></li>`}`;
 }
 
 function render(){
@@ -509,7 +514,7 @@ let tt;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clear
 
 function clean(raw){
   const out={};const ids=new Set(ITEMS.map(i=>i.id));
-  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,paid:Number(c.paid)||0,spent:c.spent==null||c.spent===""?null:Number(c.spent),from:String(c.from||"").slice(0,60)}}
+  for(const k in (raw||{})){if(!ids.has(k))continue;const c=raw[k]||{};out[k]={name:String(c.name||"").slice(0,60),anon:!!c.anon,note:String(c.note||"").slice(0,280),at:Number(c.at)||0,mine:!!c.mine,paid:Number(c.paid)||0,spent:c.spent==null||c.spent===""?null:Number(c.spent),skip:!!c.skip,from:String(c.from||"").slice(0,60)}}
   return out;
 }
 async function load(){
@@ -585,6 +590,14 @@ document.body.addEventListener("click",e=>{
   else if(d.recv)act({action:"recv",item:d.recv},"Marked as received.");
   else if(d.unrecv)act({action:"unrecv",item:d.unrecv},"Back on your list.");
   else if(d.clear)act({action:"clear",item:d.clear},"Claim cleared.");
+  else if(d.skip){
+    const id=d.skip,on=d.on==="1",c=claimMap[id],was=!!received[id];
+    if(c){c.skip=on;if(on)c.spent=null}
+    if(on)delete received[id];
+    render();
+    oact({action:"skip",item:id,on},on&&!was?"Marked not buying. The money is back in your pot.":on?null:"Back in To order.");
+    if(on&&was)oact({action:"unrecv",item:id},"Marked not buying. The money is back in your pot.");
+  }
 });
 $("vtabs").addEventListener("click",e=>{
   const b=e.target.closest("[data-view]");if(!b)return;
