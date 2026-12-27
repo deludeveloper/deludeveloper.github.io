@@ -353,10 +353,13 @@ const ITEMS=[
   {id:"mobility",tx:0,sh:0,shn:"online course, nothing ships",brand:"Matthew Ismith",shop:"Matthew Ismith",name:"Mobility & Flexibility Toolkit",detail:"Online course · 6 modules · one purchase, all updates",price:497,g:"split",url:"https://www.matthewismith.com/offers/e7hZeC7b/checkout"},
   {id:"yocstraight",tx:22.5,sh:0,shn:"salon visit, no shipping",brand:"Yo-C Salon",shop:"Yo-C Salon",name:"Healthy Japanese hair straightening",detail:"East Village salon · includes a haircut, wash and blowout",price:500,g:"flatiron",url:"https://yo-csalon.com/our-services/"},
   {id:"ckset",cl:1,tx:0,sh:0,shn:"a set amount that covers shipping",brand:"Calvin Klein",shop:"Calvin Klein",name:"Bralette and panty",detail:"Size S · my pick of style",price:100,g:"ckset",url:"https://www.calvinklein.us/en/underwear/women/bras/bralettes"},
-  {id:"scotthelmet",tx:21.3,sh:0,brand:"Scott",shop:"Scott",name:"Flow Pro Mips ski helmet",detail:"White · size S (51–55 cm)",price:240,g:"helmet",url:"https://www.scott-sports.com/us/en/product/scott-flow-pro-mips-helmet?article=4199870002006"},
-  {id:"linerminer",tx:12.78,sh:0,brand:"Oakley",shop:"evo",name:"Line Miner L goggles",detail:"Matte black frame · Prizm Persimmon lens",price:144,g:"goggles",url:"https://www.evo.com/products/106396-oakley-line-miner-l-goggles?variant=46082069004438"},
   {id:"scottgloves",cl:1,tx:0,sh:0,brand:"Scott",shop:"Scott",name:"Ultimate GORE‑TEX gloves",detail:"Women's · black · size M",price:75,g:"glove",url:"https://www.scott-sports.com/us/en/product/scott-ultimate-gore-tex-women-s-glove?article=4257480001008"},
   {id:"talvibag",tx:11.09,sh:14.99,brand:"Kulkea",shop:"Kulkea",name:"Talvi X boot bag, 60L",detail:"White gradient and blue · fits boots, helmet and gear",price:109.95,g:"bootbag",url:"https://www.kulkea.com/products/talvi-x-ski-boot-bag-60l?variant=53612496781675"}
+];
+/* Pieces Bina bought herself with the extra gift money (owner view only). */
+const OWN=[
+  {id:"own-flowpro",brand:"Scott",shop:"Scott",name:"Flow Pro Mips ski helmet",detail:"Douglas green · size S",price:96,tx:8.52,sh:0,paid:104.52,at:"2026-12-27T13:10",g:"helmet",url:"https://www.scott-sports.com/us/en/product/scott-flow-pro-mips-helmet?article=4199877850006"},
+  {id:"own-ambit",brand:"Scott",shop:"Scott",name:"Ambit Compact Light Sensitive goggles",detail:"Mineral black and white · AMP LS blue chrome lens",price:68,tx:6.04,sh:0,paid:74.04,at:"2026-12-27T13:10",g:"goggles",url:"https://www.scott-sports.com/us/en/product/scott-ambit-compact-light-sensitive-goggle"},
 ];
 const G={
   bike:"<svg preserveAspectRatio=\"xMidYMid meet\" viewBox=\"8.5 22.7 103 60.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.76\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"30\" cy=\"62\" r=\"19\"/><circle cx=\"30\" cy=\"62\" r=\"16.5\"/><circle cx=\"90\" cy=\"62\" r=\"19\"/><circle cx=\"90\" cy=\"62\" r=\"16.5\"/><circle cx=\"30\" cy=\"62\" r=\"1.5\"/><circle cx=\"90\" cy=\"62\" r=\"1.5\"/><path d=\"M55 64 L49 34 L80 30 L82 38 L55 64 L30 62 L49 34 M82 38 L88 55 Q90 60 90 62 M49 34 L48 27 M40 26.5 Q47 24.5 56 25.5 M80 30 L87 28.5 Q93 28 93 34 Q93 39.5 88.5 40 M87 28.5 L85 28.5\"/><circle cx=\"55\" cy=\"64\" r=\"5\"/><path d=\"M55 64 L59 70\"/></svg>",
@@ -440,14 +443,16 @@ function giftsHTML(gs){
   const sent=r2(gs.reduce((a,g)=>a+(g.c.paid||0),0));
   const spent=r2(live.reduce((a,x)=>a+(cm[x.it.id].spent||0),0));
   const pending=toBuy.filter(x=>cm[x.it.id].spent==null),still=r2(pending.reduce((a,x)=>a+full(x.it),0));
-  const left=r2(sent-spent),extra=r2(left-still),pct=sent?Math.min(100,spent/sent*100):0;
+  const ownPaid=r2(OWN.reduce((a,o)=>a+o.paid,0)),used=r2(spent+ownPaid);
+  const left=r2(sent-used),extra=r2(left-still),pct=sent?Math.min(100,used/sent*100):0;
   const money_=`<div class="money">
       <dl class="meq">
         <div><dt>Sent on PayPal</dt><dd>${money(sent)}</dd></div>
         <div><dt><span class="sw ms"></span><span>Spent <small>${bought.length} of ${live.length} bought</small></span></dt><dd>− ${money(spent)}</dd></div>
+        ${OWN.length?`<div><dt><span class="sw ms"></span><span>Bought with the extra <small>${OWN.length} piece${OWN.length===1?"":"s"}</small></span></dt><dd>− ${money(ownPaid)}</dd></div>`:""}
         <div class="key${left<0?" neg":""}"><dt><span class="sw ml"></span>${left<0?"Over":"Left"}</dt><dd>${money(Math.abs(left))}</dd></div>
       </dl>
-      <div class="mbar${left<0?" over":""}" role="img" aria-label="${money(spent)} of ${money(sent)} spent, ${money(left)} left"><i class="ms" style="width:${pct.toFixed(2)}%"></i></div></div>
+      <div class="mbar${left<0?" over":""}" role="img" aria-label="${money(used)} of ${money(sent)} spent, ${money(left)} left"><i class="ms" style="width:${pct.toFixed(2)}%"></i></div></div>
     <div class="plan">${pending.length?`<p><span>Still to order <small>${pending.length} piece${pending.length===1?"":"s"} at full cost</small></span><span>${money(still)}</span></p>
       <p class="${extra<0?"neg":""}"><b>${extra<0?"Short after that":"Extra after that"}</b><b>${money(Math.abs(extra))}</b></p>`:`<p><span>Still to order</span><span>Nothing left</span></p>`}</div>`;
   const hist=`<h4 class="gsub">Gift history</h4><ul class="ghist">${gs.map(g=>{const c=g.c,isNew=c.at>prevSeen&&prevSeen>0;
@@ -455,7 +460,15 @@ function giftsHTML(gs){
   const cards=xs=>xs.map(x=>giftCard(x.it,cm[x.it.id],x.g.c)).join("");
   return `${money_}${hist}
     ${toBuy.length?`<h4 class="gsub">To order <small>${toBuy.length}</small></h4><ul class="grid ggrid">${cards(toBuy)}</ul>`:""}
-    ${bought.length||skipped.length?`<details class="gbought" id="gbought"${boughtOpen?" open":""}><summary><span>Bought <small>${bought.length}</small></span><span class="gb-sum">${money(spent)} spent${skipped.length?` · ${skipped.length} not buying`:""}</span></summary><ul class="grid ggrid">${cards(bought)}${cards(skipped)}</ul></details>`:""}`;
+    ${bought.length||skipped.length||OWN.length?`<details class="gbought" id="gbought"${boughtOpen?" open":""}><summary><span>Bought <small>${bought.length+OWN.length}</small></span><span class="gb-sum">${money(used)} spent${skipped.length?` · ${skipped.length} not buying`:""}</span></summary><ul class="grid ggrid">${cards(bought)}${OWN.map(ownCard).join("")}${cards(skipped)}</ul></details>`:""}`;
+}
+function ownCard(it){
+  const brand=it.brand===it.shop?esc(it.brand):esc(it.brand)+" on "+esc(it.shop);
+  return `<li><article class="card gcard done" aria-label="${esc(it.name)}, bought with the extra money">
+    <a class="cover" href="${esc(it.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+    <div class="tile"><span class="tag">Bought</span>${G[it.g]||G.pouch}</div>
+    <div class="body"><p class="gfrom">With the extra · ${day(Date.parse(it.at))}</p><p class="brand">${brand}</p><h3>${esc(it.name)}</h3><p class="det">${esc(it.detail)}</p>
+      <div class="grow"><p class="listed"><b>You paid ${money(it.paid)}</b><span>${costNote(it)}</span></p></div></div></article></li>`;
 }
 function diffNote(d){
   d=r2(d);
